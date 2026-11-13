@@ -94,14 +94,33 @@ squirrel); and future catalysts where a dated event has a rumour attached
    - Dated events in the next six weeks with a rumour attached.
    - Each unexplained mint cluster and each promising lead from step 3.
    TikTok and X cannot be opened directly from here. Trend trackers, search
-   results and TikTok "discover" page titles are the window into them.
+   results, TikTok "discover" page titles and YouTube reposts (step 6) are
+   the window into them. Do not call unofficial TikTok scraper APIs.
 
 5. **Dig into each lead.** For each one find: when it started, a number that
    shows size (views, videos, likes), whether ordinary people are making
    their own versions, and whether it has a clear character or symbol. Open
    the tracker's detail page or the Know Your Meme page with curl.
 
-6. **Check for existing coins.**
+6. **Measure it on YouTube.** TikTok cannot be opened from here, but TikTok
+   memes are reposted to YouTube within a day or two and YouTube shows numbers.
+
+   ```bash
+   python3 tools/shorts.py "exact phrase from captions" "character name"
+   ```
+
+   Run it for every early find, in the original language as well as English.
+   It tells you three things the trackers cannot:
+   - **Real age.** A tracker's "first seen" date is when the tracker noticed,
+     not when the meme began. If the oldest videos are older, use that date
+     for `started` and say so.
+   - **Still growing?** Uploads in the last 2 and 7 days.
+   - **Organic?** The number of different channels. Many small channels is
+     the Chill Guy pattern. One big channel is not.
+   Nothing on YouTube at all means it is either brand new or has not left one
+   account. Say which you think it is.
+
+7. **Check for existing coins.**
 
    ```bash
    python3 tools/coincheck.py "exact meme name" "catchphrase" "likely ticker"
@@ -112,15 +131,15 @@ squirrel); and future catalysts where a dated event has a rumour attached
    and almost no volume is fake, and the same token deployed on several
    chains in the same minute is one bot, not several people.
 
-7. **Write the scan** as one document in collection `scans` (schema below),
+8. **Write the scan** as one document in collection `scans` (schema below),
    using a JSON file and ArtifactData `set` with `file_path`.
 
-8. **Update the catalyst calendar** (collection `catalysts`, one document per
+9. **Update the catalyst calendar** (collection `catalysts`, one document per
    event, id = slug). Prefer small, rumour-driven catalysts over events
    everybody has in their calendar. Add new ones, update changed ones (pass
    `if_version`), delete ones more than two days past. One `batch`.
 
-9. **Finish** with a three-line plain-text summary: the best early find, the
+10. **Finish** with a three-line plain-text summary: the best early find, the
    biggest change since the last scan, and anything that needs a look today.
    Do not commit, push, open a pull request, or republish the page.
 
