@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Check whether a meme already has a coin, and how big and how old it is.
+
+Usage:
+    python3 tools/coincheck.py "chill guy" "moo deng" PNUT
+
+For each search term it asks DexScreener for matching tokens and prints the
+largest ones by liquidity. It also prints a one-line verdict:
+
+    none     nothing trading with real liquidity   -> nobody has tokenized it yet
+    micro    largest coin under $250k market cap   -> coins exist but it is very early
+    exists   largest coin $250k to $20M            -> a clear leader is already trading
+    crowded  largest coin over $20M                -> the trade is well known
+
+Many tokens share a name with something famous and are scams or dead. Treat
+this as "is there a market yet", not as "this is the coin to buy".
+
+Only uses the Python standard library.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import sys
+import urllib.parse
+import urllib.request
+
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+MIN_LIQUIDITY = 5_000  # ignore dust pools below this many dollars
+
+
+def search(term: str) -> list[dict]:
+    url = "https://api.dexscreener.com/latest/dex/search?q=" + urllib.parse.quote(term)
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        return json.load(resp).get("pairs") or []
+
+
+def age(ms: int | None) -> str:
+    if not ms:
+        return "age unknown"
+    delta = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc)
+    if delta.days >= 60:
+        return f"{delta.days // 30} months old"
+    if delta.days >= 1:
+        return f"{delta.days} days old"
+    return f"{int(delta.total_seconds() // 3600)} hours old"
+
+
+def verdict(top_mcap: float) -> str:
+    if top_mcap <= 0:
+        return "none"
+    if top_mcap < 250_000:
+        return "micro"
+    if top_mcap < 20_000_000:
+        return "exists"
+    return "crowded"
+
+
+def matches(term: str, pair: dict) -> bool:
+    """True when every word of the search term appears in the token's name or symbol.
+
+    DexScreener search is loose ("frutiger aero" returns Aerodrome), so only
+    real name matches count towards the verdict.
+    """
+    token = pair["baseToken"]
+    hay = re.sub(r"[^a-z0-9]", "", (token.get("name", "") + token.get("symbol", "")).lower())
+    words = re.findall(r"[a-z0-9]+", term.lower())
+    return bool(words) and all(w in hay for w in words)
+
+
+def line(p: dict) -> str:
+    mcap = p.get("marketCap") or p.get("fdv") or 0
+    liq = (p.get("liquidity") or {}).get("usd") or 0
+    vol = (p.get("volume") or {}).get("h24") or 0
+    chg = (p.get("priceChange") or {}).get("h24")
+    chg_txt = f"{chg:+.0f}% 24h" if isinstance(chg, (int, float)) else "n/a"
+    return (f"- {p['baseToken']['name'][:40]} (${p['baseToken']['symbol'][:16]}) on {p['chainId']}: "
+            f"mcap ${mcap:,.0f}, liquidity ${liq:,.0f}, 24h volume ${vol:,.0f}, {chg_txt}, "
+            f"{age(p.get('pairCreatedAt'))} :: {p.get('url')}")
+
+
+def check(term: str) -> None:
+    try:
+        pairs = search(term)
+    except Exception as err:
+        print(f"## {term}\n(lookup failed: {err})\n")
+        return
+    # Keep the deepest pool per token, and drop dust.
+    best: dict[str, dict] = {}
+    for p in pairs:
+        liq = (p.get("liquidity") or {}).get("usd") or 0
+        if liq < MIN_LIQUIDITY:
+            continue
+        key = p["chainId"] + ":" + p["baseToken"]["address"]
+        if key not in best or liq > ((best[key].get("liquidity") or {}).get("usd") or 0):
+            best[key] = p
+    ranked = sorted(best.values(), key=lambda p: p.get("marketCap") or p.get("fdv") or 0, reverse=True)
+    exact = [p for p in ranked if matches(term, p)]
+    loose = [p for p in ranked if not matches(term, p)]
+    top_mcap = (exact[0].get("marketCap") or exact[0].get("fdv") or 0) if exact else 0
+    print(f"## {term}")
+    print(f"verdict: {verdict(top_mcap)}  ({len(exact)} name-matching tokens with more than ${MIN_LIQUIDITY:,} liquidity)")
+    for p in exact[:5]:
+        print(line(p))
+    if loose:
+        print(f"  loosely related, not counted ({len(loose)}):")
+        for p in loose[:2]:
+            print("  " + line(p))
+    print()
+
+
+def main() -> None:
+    terms = sys.argv[1:]
+    if not terms:
+        sys.exit(__doc__)
+    for term in terms:
+        check(term)
+
+
+if __name__ == "__main__":
+    main()

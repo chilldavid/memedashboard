@@ -1,0 +1,694 @@
+<title>Meme Radar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column. A strip of three scans per day on top, then a log of
+   signals with the score numeral down the left edge so the list can be skimmed. */
+:root {
+  --bg: #f2f4f9;
+  --surface: #ffffff;
+  --surface-2: #e7ebf3;
+  --ink: #131a2b;
+  --ink-2: #4d5872;
+  --line: #d3d9e6;
+  --accent: #5136e8;
+  --accent-soft: #e6e1ff;
+  --accent-ink: #ffffff;
+  --seed: #087f5b;
+  --rising: #b85c00;
+  --peak: #c2255c;
+  --fade: #6b7590;
+  --font-display: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d111e; --surface: #161b2d; --surface-2: #1f2640; --ink: #e8ebf6; --ink-2: #9ca6c2;
+    --line: #2b3454; --accent: #a393ff; --accent-soft: #2a2559; --accent-ink: #0d111e;
+    --seed: #3fd6a4; --rising: #ffa94d; --peak: #ff7aa8; --fade: #8591b0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d111e; --surface: #161b2d; --surface-2: #1f2640; --ink: #e8ebf6; --ink-2: #9ca6c2;
+  --line: #2b3454; --accent: #a393ff; --accent-soft: #2a2559; --accent-ink: #0d111e;
+  --seed: #3fd6a4; --rising: #ffa94d; --peak: #ff7aa8; --fade: #8591b0;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.mr-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.mr-page button { font: inherit; color: inherit; cursor: pointer; }
+.mr-page a { color: var(--accent); text-underline-offset: 2px; }
+.mr-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Masthead */
+.mr-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+.mr-name { font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1; letter-spacing: -0.02em; margin: 0; }
+.mr-name span { color: var(--accent); }
+.mr-last { font-size: 0.875rem; color: var(--ink-2); margin: 0; }
+.mr-last strong { color: var(--ink); font-weight: 600; }
+
+/* Scan strip: three slots a day */
+.mr-strip { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.mr-day { display: flex; flex-direction: column; gap: 5px; }
+.mr-day-label { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.mr-slots { display: flex; gap: 4px; }
+.mr-slot {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
+  padding: 5px 9px; font-size: 0.8125rem; font-weight: 500; line-height: 1.2;
+}
+.mr-slot:hover:not(:disabled) { border-color: var(--accent); }
+.mr-slot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.mr-slot:disabled { background: transparent; border-style: dashed; color: var(--ink-2); opacity: 0.55; cursor: default; }
+
+/* Briefing */
+.mr-brief { display: flex; flex-direction: column; gap: 10px; }
+.mr-brief-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.mr-brief-headline { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.mr-brief-notes { margin: 0; color: var(--ink-2); max-width: 65ch; }
+
+/* Tabs and filters */
+.mr-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); }
+.mr-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; font-weight: 600; color: var(--ink-2); margin-bottom: -1px; }
+.mr-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.mr-tab .mr-count { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; margin-left: 5px; color: var(--ink-2); }
+.mr-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.mr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 0.8125rem; font-weight: 500; }
+.mr-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.mr-sort { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--ink-2); }
+.mr-sort select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+
+/* Signal log */
+.mr-list { display: flex; flex-direction: column; }
+.mr-item { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 16px; padding-block: 22px; border-top: 1px solid var(--line); }
+.mr-item:first-child { border-top: 0; padding-top: 4px; }
+.mr-score { font-family: var(--font-display); font-weight: 800; font-size: 2.25rem; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mr-score small { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 0.6875rem; letter-spacing: 0; color: var(--ink-2); margin-top: 4px; }
+.mr-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mr-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mr-cat { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.mr-new { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 700; background: var(--accent); color: var(--accent-ink); padding: 1px 6px; border-radius: 4px; }
+.mr-seen { font-size: 0.75rem; color: var(--ink-2); }
+.mr-star { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; font-size: 0.8125rem; font-weight: 500; }
+.mr-star[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.mr-title { font-family: var(--font-display); font-weight: 600; font-size: 1.3125rem; line-height: 1.2; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.mr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 0.8125rem; }
+.mr-stage { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.mr-stage-dots { display: inline-flex; gap: 3px; }
+.mr-stage-dots i { width: 14px; height: 6px; border-radius: 2px; background: var(--surface-2); }
+.mr-stage[data-stage="seed"] { color: var(--seed); }
+.mr-stage[data-stage="rising"] { color: var(--rising); }
+.mr-stage[data-stage="peaking"] { color: var(--peak); }
+.mr-stage[data-stage="fading"] { color: var(--fade); }
+.mr-stage-dots i.on { background: currentColor; }
+.mr-coin { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.mr-coin-pill { font-weight: 600; border-radius: 4px; padding: 1px 7px; border: 1px solid var(--line); white-space: nowrap; }
+.mr-coin-pill[data-coin="none"] { background: var(--seed); border-color: var(--seed); color: var(--bg); }
+.mr-coin-pill[data-coin="micro"] { border-color: var(--seed); color: var(--seed); }
+.mr-coin-pill[data-coin="crowded"] { color: var(--fade); }
+.mr-coin-note { color: var(--ink-2); }
+.mr-platforms { color: var(--ink-2); }
+.mr-text { margin: 0; max-width: 65ch; overflow-wrap: anywhere; }
+.mr-label { font-weight: 600; }
+.mr-sub { margin: 0; max-width: 65ch; font-size: 0.9375rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.mr-sub .mr-label { color: var(--ink); }
+.mr-tickers { display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-ticker { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 700; background: var(--surface-2); border-radius: 4px; padding: 2px 7px; }
+.mr-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.875rem; }
+
+/* Calendar */
+.mr-cal-item { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 16px; padding-block: 22px; border-top: 1px solid var(--line); }
+.mr-cal-item:first-child { border-top: 0; padding-top: 4px; }
+.mr-date { display: flex; flex-direction: column; gap: 2px; }
+.mr-date-day { font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mr-date-mon { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.mr-date-in { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--accent); font-weight: 700; }
+.mr-conf { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.mr-conf[data-conf="confirmed"] { color: var(--seed); }
+.mr-conf[data-conf="likely"] { color: var(--rising); }
+.mr-conf[data-conf="rumour"] { color: var(--fade); }
+
+.mr-empty { border: 1px dashed var(--line); border-radius: 10px; padding: 28px 20px; color: var(--ink-2); }
+.mr-empty h2 { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+.mr-empty p { margin: 0; max-width: 60ch; }
+.mr-stale { font-size: 0.8125rem; color: var(--rising); margin: 0; }
+.mr-foot { font-size: 0.8125rem; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 16px; }
+.mr-foot p { margin: 0; max-width: 70ch; }
+
+@media (max-width: 520px) {
+  .mr-name { font-size: 1.625rem; }
+  .mr-brief-headline { font-size: 1.25rem; }
+  .mr-item { grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; }
+  .mr-score { font-size: 1.75rem; }
+  .mr-cal-item { grid-template-columns: 58px minmax(0, 1fr); gap: 0 12px; }
+  .mr-date-day { font-size: 1.375rem; }
+  .mr-tabs { gap: 16px; }
+}
+</style>
+
+<div class="mr-page">
+  <header class="mr-head">
+    <h1 class="mr-name">Meme <span>Radar</span></h1>
+    <p class="mr-last" id="mr-last">Connecting to the scan log…</p>
+  </header>
+
+  <nav class="mr-strip" id="mr-strip" aria-label="Pick a scan"></nav>
+
+  <section class="mr-brief" id="mr-brief" hidden>
+    <p class="mr-brief-kicker" id="mr-brief-kicker"></p>
+    <h2 class="mr-brief-headline" id="mr-brief-headline"></h2>
+    <p class="mr-brief-notes" id="mr-brief-notes"></p>
+  </section>
+
+  <div class="mr-tabs" role="tablist" aria-label="Views">
+    <button class="mr-tab" role="tab" id="mr-tab-signals" data-tab="signals" aria-selected="true">Signals<span class="mr-count" id="mr-count-signals"></span></button>
+    <button class="mr-tab" role="tab" id="mr-tab-calendar" data-tab="calendar" aria-selected="false">Catalysts<span class="mr-count" id="mr-count-calendar"></span></button>
+    <button class="mr-tab" role="tab" id="mr-tab-starred" data-tab="starred" aria-selected="false">Starred<span class="mr-count" id="mr-count-starred"></span></button>
+  </div>
+
+  <div class="mr-tools" id="mr-tools">
+    <div class="mr-chips" id="mr-chips" role="group" aria-label="Filter by type"></div>
+    <label class="mr-sort" for="mr-sort">Sort
+      <select id="mr-sort">
+        <option value="score">Highest score</option>
+        <option value="early">Earliest stage</option>
+        <option value="new">New first</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="mr-stale" id="mr-stale" hidden></p>
+  <main id="mr-main"></main>
+
+  <footer class="mr-foot">
+    <p>Scores rate how memeable something is, from 1 to 10. They are not price predictions. A coin sharing a meme's name is often a copycat or a scam, so check the contract and liquidity yourself before buying anything.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATS = { meme: "Meme", trend: "Viral trend", news: "News event", catalyst: "Catalyst", other: "Other" };
+  var CAT_PLURAL = { meme: "Memes", trend: "Viral trends", news: "News events", catalyst: "Catalysts", other: "Other" };
+  var STAGES = ["seed", "rising", "peaking", "fading"];
+  var STAGE_LABEL = { seed: "Seed", rising: "Rising", peaking: "Peaking", fading: "Fading" };
+  var COIN_LABEL = { none: "No coin yet", micro: "Tiny coins only", exists: "Coin exists", crowded: "Crowded" };
+  var SLOTS = ["morning", "afternoon", "evening"];
+  var SLOT_LABEL = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
+  var ID_OK = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
+
+  var state = {
+    status: "loading",        // loading | ready | unavailable
+    scans: [],                // newest first
+    catalysts: [],
+    watch: {},                // slug -> {title, addedAt}
+    selectedId: null,         // null follows the newest scan
+    tab: "signals",
+    cat: "all",
+    sort: "score",
+    slow: false,
+    canWrite: true
+  };
+  var db = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === "text") node.textContent = String(v);
+        else if (k === "class") node.className = v;
+        else if (k === "onclick") node.addEventListener("click", v);
+        else node.setAttribute(k, String(v));
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (kid === null || kid === undefined || kid === false) continue;
+      node.appendChild(typeof kid === "string" ? document.createTextNode(kid) : kid);
+    }
+    return node;
+  }
+
+  function str(v) { return typeof v === "string" ? v : ""; }
+  function list(v) { return Array.isArray(v) ? v : []; }
+
+  function safeUrl(u) {
+    try {
+      var url = new URL(str(u));
+      return (url.protocol === "https:" || url.protocol === "http:") ? url.href : null;
+    } catch (e) { return null; }
+  }
+
+  function link(label, url) {
+    var href = safeUrl(url);
+    if (!href) return null;
+    return el("a", { href: href, target: "_blank", rel: "noopener noreferrer", text: label || href });
+  }
+
+  function ago(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var mins = Math.round((Date.now() - t) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return mins + " min ago";
+    var hours = Math.round(mins / 60);
+    if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
+    var days = Math.round(hours / 24);
+    return days + (days === 1 ? " day ago" : " days ago");
+  }
+
+  function clock(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    return new Date(t).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function dayDiff(dayKey) {
+    // Whole days from today to dayKey (YYYY-MM-DD), both read as local dates.
+    var a = todayKey().split("-").map(Number), b = String(dayKey).split("-").map(Number);
+    if (b.length !== 3 || b.some(isNaN)) return null;
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  function dayLabel(dayKey) {
+    var diff = dayDiff(dayKey);
+    if (diff === 0) return "Today";
+    if (diff === -1) return "Yesterday";
+    var p = String(dayKey).split("-").map(Number);
+    if (p.length !== 3 || p.some(isNaN)) return String(dayKey);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  }
+
+  function currentScan() {
+    if (!state.scans.length) return null;
+    if (state.selectedId) {
+      for (var i = 0; i < state.scans.length; i++) if (state.scans[i].id === state.selectedId) return state.scans[i];
+    }
+    return state.scans[0];
+  }
+
+  // For one scan, how often each slug appeared in earlier scans and when it was first seen.
+  function seenBefore(scan) {
+    var seen = {};
+    state.scans.forEach(function (s) {
+      if (str(s.at) >= str(scan.at)) return;
+      list(s.items).forEach(function (it) {
+        var slug = str(it && it.slug);
+        if (!slug) return;
+        if (!seen[slug]) seen[slug] = { count: 0, first: s.at };
+        seen[slug].count += 1;
+        if (str(s.at) < str(seen[slug].first)) seen[slug].first = s.at;
+      });
+    });
+    return seen;
+  }
+
+  /* ---------- rendering ---------- */
+
+  function renderHead() {
+    var last = $("mr-last");
+    last.textContent = "";
+    if (state.status === "unavailable") { last.textContent = "Scan log not available in this view"; return; }
+    if (state.status === "loading") { last.textContent = state.slow ? "Still trying to reach the scan log…" : "Connecting to the scan log…"; return; }
+    if (!state.scans.length) { last.textContent = "No scans yet"; return; }
+    var newest = state.scans[0];
+    last.appendChild(document.createTextNode("Last scan "));
+    last.appendChild(el("strong", { text: ago(newest.at) }));
+    last.appendChild(document.createTextNode(" · " + clock(newest.at)));
+  }
+
+  function renderStrip() {
+    var strip = $("mr-strip");
+    strip.textContent = "";
+    strip.hidden = !state.scans.length;
+    if (!state.scans.length) return;
+    var cur = currentScan();
+    var days = [], byDay = {};
+    state.scans.forEach(function (s) {
+      var day = str(s.day) || str(s.at).slice(0, 10);
+      if (!byDay[day]) { byDay[day] = []; days.push(day); }
+      byDay[day].push(s);
+    });
+    days.slice(0, 7).forEach(function (day) {
+      var slots = el("div", { class: "mr-slots" });
+      var used = {};
+      SLOTS.forEach(function (slot) {
+        var scan = null;
+        byDay[day].forEach(function (s) { if (!scan && s.slot === slot) scan = s; });
+        if (scan) used[scan.id] = true;
+        slots.appendChild(slotButton(SLOT_LABEL[slot], scan, cur));
+      });
+      byDay[day].forEach(function (s) {
+        if (used[s.id]) return;
+        var t = Date.parse(s.at);
+        var label = isNaN(t) ? "Extra" : new Date(t).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        slots.appendChild(slotButton(label, s, cur));
+      });
+      strip.appendChild(el("div", { class: "mr-day" }, el("span", { class: "mr-day-label", text: dayLabel(day) }), slots));
+    });
+  }
+
+  function slotButton(label, scan, cur) {
+    if (!scan) return el("button", { class: "mr-slot", type: "button", disabled: "disabled", text: label, title: "No scan for this slot" });
+    return el("button", {
+      class: "mr-slot", type: "button", text: label,
+      "aria-pressed": cur && cur.id === scan.id ? "true" : "false",
+      onclick: function () {
+        state.selectedId = scan.id === state.scans[0].id ? null : scan.id;
+        render();
+      }
+    });
+  }
+
+  function renderBrief() {
+    var scan = currentScan();
+    var box = $("mr-brief");
+    box.hidden = !scan || state.tab !== "signals";
+    if (!scan) return;
+    var slot = SLOT_LABEL[scan.slot] ? SLOT_LABEL[scan.slot] + " scan" : "Scan";
+    $("mr-brief-kicker").textContent = slot + " · " + clock(scan.at);
+    $("mr-brief-headline").textContent = str(scan.headline) || "Scan complete";
+    $("mr-brief-notes").textContent = str(scan.notes);
+    $("mr-brief-notes").hidden = !str(scan.notes);
+  }
+
+  function renderTabs() {
+    ["signals", "calendar", "starred"].forEach(function (t) {
+      $("mr-tab-" + t).setAttribute("aria-selected", state.tab === t ? "true" : "false");
+    });
+    var scan = currentScan();
+    $("mr-count-signals").textContent = scan ? String(list(scan.items).length) : "";
+    $("mr-count-calendar").textContent = state.catalysts.length ? String(upcoming().length) : "";
+    var starred = Object.keys(state.watch).length;
+    $("mr-count-starred").textContent = starred ? String(starred) : "";
+    $("mr-tools").hidden = state.tab !== "signals" || !scan;
+  }
+
+  function renderChips(items) {
+    var chips = $("mr-chips");
+    chips.textContent = "";
+    var counts = {};
+    items.forEach(function (it) { var c = CATS[it.category] ? it.category : "other"; counts[c] = (counts[c] || 0) + 1; });
+    var options = [["all", "All"]].concat(Object.keys(CATS).filter(function (c) { return counts[c]; }).map(function (c) { return [c, CAT_PLURAL[c]]; }));
+    if (state.cat !== "all" && !counts[state.cat]) state.cat = "all";
+    options.forEach(function (o) {
+      chips.appendChild(el("button", {
+        class: "mr-chip", type: "button", text: o[1],
+        "aria-pressed": state.cat === o[0] ? "true" : "false",
+        onclick: function () { state.cat = o[0]; render(); }
+      }));
+    });
+  }
+
+  function stageNode(stage) {
+    var idx = STAGES.indexOf(stage);
+    if (idx < 0) return null;
+    var dots = el("span", { class: "mr-stage-dots", "aria-hidden": "true" });
+    STAGES.forEach(function (s, i) { dots.appendChild(el("i", { class: i <= idx ? "on" : "" })); });
+    return el("span", { class: "mr-stage", "data-stage": stage, title: "How far along the hype is: seed, rising, peaking, fading" }, dots, STAGE_LABEL[stage]);
+  }
+
+  function coinNode(coin) {
+    if (!coin || !COIN_LABEL[coin.status]) return null;
+    var wrap = el("span", { class: "mr-coin" }, el("span", { class: "mr-coin-pill", "data-coin": coin.status, text: COIN_LABEL[coin.status] }));
+    if (str(coin.note)) wrap.appendChild(el("span", { class: "mr-coin-note", text: coin.note }));
+    var chart = link("chart", coin.url);
+    if (chart) wrap.appendChild(chart);
+    return wrap;
+  }
+
+  function starButton(slug, title) {
+    if (!ID_OK.test(slug) || !db) return null;
+    var on = !!state.watch[slug];
+    return el("button", {
+      class: "mr-star", type: "button", "aria-pressed": on ? "true" : "false",
+      text: on ? "★ Starred" : "☆ Star",
+      title: on ? "Stop tracking this" : "Keep tracking this in every scan",
+      disabled: state.canWrite ? null : "disabled",
+      onclick: function () { toggleStar(slug, title); }
+    });
+  }
+
+  function sub(label, text) {
+    if (!str(text)) return null;
+    return el("p", { class: "mr-sub" }, el("span", { class: "mr-label", text: label + " " }), text);
+  }
+
+  function detailNodes(it) {
+    var nodes = [];
+    nodes.push(el("p", { class: "mr-text", text: str(it.summary) }));
+    nodes.push(sub("Coin angle:", it.why));
+    nodes.push(sub("Since last scan:", it.update));
+    nodes.push(sub("Risk:", it.risk));
+    var tickers = list(it.tickers).filter(function (t) { return str(t); });
+    if (tickers.length) {
+      var row = el("div", { class: "mr-tickers", "aria-label": "Ticker ideas" });
+      tickers.slice(0, 6).forEach(function (t) { row.appendChild(el("span", { class: "mr-ticker", text: t })); });
+      nodes.push(row);
+    }
+    var links = el("div", { class: "mr-links" });
+    list(it.evidence).slice(0, 8).forEach(function (ev) {
+      var a = ev && link(str(ev.label), ev.url);
+      if (a) links.appendChild(a);
+    });
+    if (links.childNodes.length) nodes.push(links);
+    return nodes;
+  }
+
+  function signalRow(it, hist, extraNote) {
+    var slug = str(it.slug);
+    var cat = CATS[it.category] ? it.category : "other";
+    var score = Number(it.score);
+    var top = el("div", { class: "mr-topline" }, el("span", { class: "mr-cat", text: CATS[cat] }));
+    if (hist) {
+      var h = hist[slug];
+      if (!h) top.appendChild(el("span", { class: "mr-new", text: "NEW" }));
+      else top.appendChild(el("span", { class: "mr-seen", text: "In " + (h.count + 1) + " scans · first spotted " + ago(h.first) }));
+    }
+    if (extraNote) top.appendChild(el("span", { class: "mr-seen", text: extraNote }));
+    var star = starButton(slug, str(it.title));
+    if (star) top.appendChild(star);
+
+    var meta = el("div", { class: "mr-meta" }, stageNode(it.stage), coinNode(it.coin));
+    var platforms = list(it.platforms).filter(function (p) { return str(p); });
+    if (platforms.length) meta.appendChild(el("span", { class: "mr-platforms", text: platforms.slice(0, 5).join(" · ") }));
+
+    var body = el("div", { class: "mr-body" }, top, el("h3", { class: "mr-title", text: str(it.title) || "Untitled" }), meta);
+    detailNodes(it).forEach(function (n) { if (n) body.appendChild(n); });
+
+    var scoreBox = el("div", { class: "mr-score", title: "Meme potential, 1 to 10" }, isNaN(score) ? "–" : String(Math.round(score)), el("small", { text: "/10" }));
+    return el("article", { class: "mr-item" }, scoreBox, body);
+  }
+
+  function empty(title, text) {
+    return el("div", { class: "mr-empty" }, el("h2", { text: title }), el("p", { text: text }));
+  }
+
+  function renderSignals(main) {
+    var scan = currentScan();
+    if (!scan) {
+      if (state.status === "loading") main.appendChild(empty("Loading the scan log", "Signals from the latest scan will appear here."));
+      else if (state.status === "unavailable") main.appendChild(empty("Open this in Claude", "The scan log is only reachable when you are signed in and viewing this page on claude.ai."));
+      else main.appendChild(empty("No scans yet", "Scans run three times a day: morning, afternoon and evening. Each one lists memes, viral trends, news events and upcoming catalysts that could become coins."));
+      return;
+    }
+    var items = list(scan.items).filter(function (it) { return it && typeof it === "object"; });
+    renderChips(items);
+    var hist = seenBefore(scan);
+    var shown = items.filter(function (it) {
+      if (state.cat === "all") return true;
+      return (CATS[it.category] ? it.category : "other") === state.cat;
+    });
+    var stageRank = function (it) { var i = STAGES.indexOf(it.stage); return i < 0 ? 9 : i; };
+    shown.sort(function (a, b) {
+      var byScore = (Number(b.score) || 0) - (Number(a.score) || 0);
+      if (state.sort === "early") return stageRank(a) - stageRank(b) || byScore;
+      if (state.sort === "new") return (hist[str(a.slug)] ? 1 : 0) - (hist[str(b.slug)] ? 1 : 0) || byScore;
+      return byScore;
+    });
+    if (!shown.length) { main.appendChild(empty("Nothing in this scan", "This scan did not find anything worth flagging in this category.")); return; }
+    var box = el("div", { class: "mr-list" });
+    shown.forEach(function (it) { box.appendChild(signalRow(it, hist, null)); });
+    main.appendChild(box);
+  }
+
+  function upcoming() {
+    return state.catalysts.filter(function (c) {
+      if (!str(c.date)) return true;
+      var d = dayDiff(c.date);
+      return d === null || d >= -1;
+    }).sort(function (a, b) {
+      var da = str(a.date) || "9999", dbb = str(b.date) || "9999";
+      return da < dbb ? -1 : da > dbb ? 1 : 0;
+    });
+  }
+
+  function renderCalendar(main) {
+    var rows = upcoming();
+    if (!rows.length) {
+      main.appendChild(empty("No catalysts logged yet", "Upcoming events with meme potential land here: product unveilings, launches, court dates, film releases, anything dated that people are already speculating about."));
+      return;
+    }
+    var box = el("div", { class: "mr-list" });
+    rows.forEach(function (c) {
+      var date = el("div", { class: "mr-date" });
+      var diff = str(c.date) ? dayDiff(c.date) : null;
+      if (diff !== null) {
+        var p = c.date.split("-").map(Number);
+        var d = new Date(p[0], p[1] - 1, p[2]);
+        date.appendChild(el("span", { class: "mr-date-day", text: String(p[2]) }));
+        date.appendChild(el("span", { class: "mr-date-mon", text: d.toLocaleDateString(undefined, { month: "short", year: "numeric" }) }));
+        date.appendChild(el("span", { class: "mr-date-in", text: diff === 0 ? "today" : diff === 1 ? "tomorrow" : diff < 0 ? "yesterday" : "in " + diff + " days" }));
+      } else {
+        date.appendChild(el("span", { class: "mr-date-day", text: "?" }));
+        date.appendChild(el("span", { class: "mr-date-mon", text: "No date yet" }));
+      }
+      var top = el("div", { class: "mr-topline" });
+      if (str(c.confidence)) top.appendChild(el("span", { class: "mr-conf", "data-conf": c.confidence, text: c.confidence }));
+      if (str(c.dateLabel)) top.appendChild(el("span", { class: "mr-seen", text: c.dateLabel }));
+      var star = starButton(str(c.slug), str(c.title));
+      if (star) top.appendChild(star);
+      var body = el("div", { class: "mr-body" }, top, el("h3", { class: "mr-title", text: str(c.title) || "Untitled" }));
+      var meta = el("div", { class: "mr-meta" }, coinNode(c.coin));
+      if (meta.childNodes.length) body.appendChild(meta);
+      detailNodes(c).forEach(function (n) { if (n) body.appendChild(n); });
+      box.appendChild(el("article", { class: "mr-cal-item" }, date, body));
+    });
+    main.appendChild(box);
+  }
+
+  function renderStarred(main) {
+    var slugs = Object.keys(state.watch);
+    if (!slugs.length) {
+      main.appendChild(empty("Nothing starred", "Star a signal or a catalyst and every later scan will check on it and report what changed."));
+      return;
+    }
+    slugs.sort(function (a, b) { return str(state.watch[b].addedAt) < str(state.watch[a].addedAt) ? -1 : 1; });
+    var box = el("div", { class: "mr-list" });
+    slugs.forEach(function (slug) {
+      var found = null, foundScan = null;
+      for (var i = 0; i < state.scans.length && !found; i++) {
+        list(state.scans[i].items).forEach(function (it) { if (!found && it && it.slug === slug) { found = it; foundScan = state.scans[i]; } });
+      }
+      if (!found) state.catalysts.forEach(function (c) { if (!found && c.slug === slug) found = c; });
+      if (found) {
+        var note = foundScan ? "Last update " + ago(foundScan.at) : "From the catalyst calendar";
+        box.appendChild(signalRow(found, null, note));
+      } else {
+        box.appendChild(signalRow({ slug: slug, title: state.watch[slug].title || slug, summary: "No recent scan mentions this. The next scan will check on it." }, null, null));
+      }
+    });
+    main.appendChild(box);
+  }
+
+  function render() {
+    renderHead();
+    renderStrip();
+    renderBrief();
+    renderTabs();
+    var stale = $("mr-stale");
+    stale.hidden = !(state.slow && state.status === "loading");
+    stale.textContent = "The scan log has not answered yet. It will appear here as soon as it does.";
+    var main = $("mr-main");
+    main.textContent = "";
+    if (state.tab === "calendar") renderCalendar(main);
+    else if (state.tab === "starred") renderStarred(main);
+    else renderSignals(main);
+  }
+
+  /* ---------- actions ---------- */
+
+  var starBusy = {};
+  function toggleStar(slug, title) {
+    if (!db || starBusy[slug]) return;
+    starBusy[slug] = true;
+    var ref = db.doc("watch/" + slug);
+    var job = state.watch[slug] ? ref.delete() : ref.set({ slug: slug, title: title || slug, addedAt: new Date().toISOString() });
+    job.catch(function (e) {
+      if (e && e.code === "invalid_argument") { state.canWrite = false; render(); }
+    }).then(function () { starBusy[slug] = false; });
+  }
+
+  function setTab(tab, fromHash) {
+    if (["signals", "calendar", "starred"].indexOf(tab) < 0) tab = "signals";
+    state.tab = tab;
+    if (!fromHash) { try { history.replaceState(null, "", "#" + tab); } catch (e) { /* hash is a convenience */ } }
+    render();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".mr-tab"), function (btn) {
+    btn.addEventListener("click", function () { setTab(btn.getAttribute("data-tab"), false); });
+  });
+  window.addEventListener("hashchange", function () { setTab(location.hash.replace("#", ""), true); });
+  $("mr-sort").addEventListener("change", function (e) {
+    state.sort = e.target.value;
+    try { localStorage.setItem("mr-sort", state.sort); } catch (err) { /* optional */ }
+    render();
+  });
+  try {
+    var savedSort = localStorage.getItem("mr-sort");
+    if (savedSort === "score" || savedSort === "early" || savedSort === "new") { state.sort = savedSort; $("mr-sort").value = savedSort; }
+  } catch (err) { /* optional */ }
+  if (location.hash) state.tab = ["signals", "calendar", "starred"].indexOf(location.hash.replace("#", "")) >= 0 ? location.hash.replace("#", "") : "signals";
+
+  /* ---------- data ---------- */
+
+  render();
+  var slowTimer = setTimeout(function () { state.slow = true; render(); }, 10000);
+  function settled() { clearTimeout(slowTimer); state.slow = false; }
+
+  function start(store) {
+    if (!store) { settled(); state.status = "unavailable"; render(); return; }
+    db = store;
+    db.collection("scans").orderBy("at", "desc").limit(30).onSnapshot(function (snap) {
+      state.scans = snap.docs.map(function (d) { var data = d.data() || {}; return Object.assign({}, data, { id: d.id }); });
+      if (!snap.metadata.fromCache || state.scans.length) { settled(); state.status = "ready"; }
+      render();
+    }, function () { settled(); state.status = "unavailable"; render(); });
+    db.collection("catalysts").onSnapshot(function (snap) {
+      state.catalysts = snap.docs.map(function (d) { var data = d.data() || {}; return Object.assign({ slug: d.id }, data); });
+      render();
+    }, function () { /* calendar stays empty */ });
+    db.collection("watch").onSnapshot(function (snap) {
+      var next = {};
+      snap.docs.forEach(function (d) { next[d.id] = d.data() || {}; });
+      state.watch = next;
+      render();
+    }, function () { /* stars stay empty */ });
+  }
+
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("db").then(start, function () { start(null); });
+  } else {
+    start(null);
+  }
+})();
+</script>

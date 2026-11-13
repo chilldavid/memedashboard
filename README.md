@@ -1,0 +1,59 @@
+# Meme Radar
+
+A private dashboard that shows, three times a day, what is happening on the
+internet and in the world that could become a memecoin.
+
+**Dashboard:** https://claude.ai/artifact/P7rWUqwpqLkjWtncJQCoS2
+
+## How it works
+
+1. A scheduled task on Claude Code starts a fresh session at 07:46, 13:46 and
+   19:46 Amsterdam time, so each scan is ready by 08:00, 14:00 and 20:00.
+2. That session follows `SCAN_PLAYBOOK.md`. It collects raw signals with
+   `tools/pulse.py`, researches the interesting ones on the web, and checks
+   for existing coins with `tools/coincheck.py`.
+3. It writes the result into the dashboard's database. The page updates by
+   itself. Nothing needs to be deployed.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The dashboard page. Published as a Claude artifact. |
+| `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
+| `tools/pulse.py` | Pulls X trends, Google Trends, Know Your Meme, Reddit, Wikipedia, Bluesky, Google News, Polymarket and coin listings into one text digest. |
+| `tools/coincheck.py` | Looks up whether a meme already has a coin, and how big and old it is. |
+
+## Using the dashboard
+
+- **Signals** shows one scan. Pick an older scan with the buttons at the top.
+- The big number is meme potential from 1 to 10. It is not a price forecast.
+- The coloured bar shows how far along the hype is: seed, rising, peaking, fading.
+- The coin label says whether someone has already made a coin for it.
+- **Star** something and every later scan will check on it and report changes.
+- **Catalysts** is a calendar of upcoming events that could spark a meme.
+
+## Running the tools yourself
+
+Both tools only need Python 3. Nothing to install.
+
+```bash
+python3 tools/pulse.py
+```
+
+```bash
+python3 tools/coincheck.py "chill guy" "moo deng"
+```
+
+## Changing things
+
+- To change what scans look for or how they score, edit `SCAN_PLAYBOOK.md`.
+- To change the scan times, ask Claude to update the "Meme Radar scan"
+  scheduled task.
+- To change the page, edit `index.html` and ask Claude to publish it to the
+  same artifact link.
+
+## A word of caution
+
+Most memecoins go to zero, and a coin sharing a meme's name is often a
+copycat or a scam. The dashboard finds memes. It does not tell you what to buy.
