@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Meme Radar pulse: one quick sweep of what the internet is talking about right now.
+"""Meme Radar pulse: one sweep of raw signals, earliest sources first.
 
-Prints a plain-text digest of raw signals from free public sources. It makes no
-judgement about what is memeable. That is the job of whoever reads the digest.
+The aim is to see things BEFORE Know Your Meme confirms them and before the
+news writes about them. So the digest has two parts:
+
+  EARLY    small, fresh signals: TikTok trends by first-seen date, brand-new
+           meme templates, unconfirmed meme submissions, rising Reddit posts,
+           Asian and Brazilian X trends, coin names being minted right now,
+           newly opened prediction markets.
+  LAGGING  what is already mainstream (Google, Wikipedia, headlines). Use it
+           only to recognise what everyone has already seen.
+
+It prints plain text and makes no judgement. Whoever reads it decides.
 
 Usage:
-    python3 tools/pulse.py            # everything
-    python3 tools/pulse.py x kym      # only the named sections
+    python3 tools/pulse.py                 # everything
+    python3 tools/pulse.py tiktok mints    # only the named sections
 
 Only uses the Python standard library, so there is nothing to install.
 """
@@ -18,14 +27,15 @@ import json
 import re
 import sys
 import time
-import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/126.0 Safari/537.36")
 TIMEOUT = 25
+NOW = dt.datetime.now(dt.timezone.utc)
 
 
 def fetch(url: str) -> str:
@@ -62,204 +72,273 @@ def feed_entries(xml_text: str) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------- sections
+# ------------------------------------------------------------ EARLY sources
 
-def x_trends() -> list[str]:
-    """X/Twitter US trends. Shows how long each trend has been on the list."""
-    page = fetch("https://trends24.in/united-states/")
-    hours = re.findall(r"<ol class=trend-card__list>(.*?)</ol>", page, re.S)
-    lists = [[html.unescape(t) for t in re.findall(r"class=trend-link>([^<]+)", h)] for h in hours]
-    if not lists:
-        return ["(no data)"]
-    lines = []
-    for rank, name in enumerate(lists[0][:50], 1):
-        streak = 0
-        for older in lists:
-            if name in older:
-                streak += 1
-            else:
-                break
-        age = "NEW this hour" if streak == 1 else f"on list ~{streak}h"
-        lines.append(f"{rank:>2}. {name}  [{age}]")
+def tiktok() -> list[str]:
+    """TikTok cannot be read directly, so use two trackers that watch it daily."""
+    lines = ["Trendhaus, new trends by the date first seen (newest first, last 14 days):"]
+    try:
+        page = fetch("https://trendhaus.ai/tiktok-trends")
+        pattern = re.compile(
+            r'href="(/tiktok-trends/[^"]+)">([^<]+)</a>\s*<span[^>]*>First seen\s*<time dateTime="([\d-]+)"'
+            r'.*?<p[^>]*>(.*?)</p>(.*?)</li>', re.S)
+        for href, name, seen, desc, rest in pattern.findall(page):
+            age = (NOW.date() - dt.date.fromisoformat(seen)).days
+            if age > 14:
+                continue
+            kinds = [k for k in re.findall(r'rounded-full border[^>]*>([^<]+)<', rest)
+                     if not k.lower().startswith(("brand", "use with"))]
+            lines.append(f"- {html.unescape(name)} [first seen {seen}, {age}d ago; {', '.join(kinds) or 'trend'}]"
+                         f" :: {strip_tags(desc)[:260]} :: https://trendhaus.ai{href}")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
+    lines.append("ViralRemix, trends whose daily new-video count is GROWING:")
+    try:
+        page = fetch("https://viralremix.org/tiktok-trends")
+        pattern = re.compile(
+            r'<a href="(/[^"]+)" class="group[^"]*">.*?<span class="block truncate[^"]*">([^<]+)</span>'
+            r'<span class="line-clamp-2[^"]*">([^<]*)</span>.*?>([\d.,]+[KM]? / day)</span>'
+            r'.*?(▲|▼)<!-- -->(\d+)<!-- -->%.*?rounded-full[^>]*>([^<]+)<', re.S)
+        for href, name, desc, per_day, arrow, pct, stage in pattern.findall(page):
+            if arrow == "▲":
+                lines.append(f"- {html.unescape(name)} [{per_day}, up {pct}% vs last week, {stage}]"
+                             f" :: {html.unescape(desc)[:160]} :: https://viralremix.org{href}")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
     return lines
-
-
-def google_trends() -> list[str]:
-    root = ET.fromstring(fetch("https://trends.google.com/trending/rss?geo=US"))
-    lines = []
-    for item in root.iter("item"):
-        title, traffic, news = "", "", ""
-        for child in item:
-            name = local(child.tag)
-            if name == "title":
-                title = child.text or ""
-            elif name == "approx_traffic":
-                traffic = child.text or ""
-            elif name == "news_item" and not news:
-                for sub in child:
-                    if local(sub.tag) == "news_item_title":
-                        news = strip_tags(sub.text or "")
-        lines.append(f"{title} ({traffic} searches) :: {news}")
-    return lines[:40]
 
 
 def kym() -> list[str]:
-    """Know Your Meme: newest entries plus the news feed. Best early-meme source."""
-    lines = ["Newest entries:"]
-    page = fetch("https://knowyourmeme.com/memes?sort=newest")
+    """Newest Know Your Meme entries, including unconfirmed user submissions.
+
+    A submission with no write-up yet is the useful kind. A confirmed entry
+    with a news post means the meme is already widely known.
+    """
+    lines = []
     seen = set()
-    for href, body in re.findall(r'<a class="result" href="(/memes/[^"]+)">(.*?)</a>', page, re.S):
-        if href in seen or href == "/memes/memes":
+    for page_no in (1, 2, 3):
+        try:
+            page = fetch(f"https://knowyourmeme.com/memes?sort=newest&page={page_no}")
+        except Exception as err:
+            lines.append(f"- (page {page_no} failed: {err})")
             continue
-        seen.add(href)
-        lines.append(f"- {strip_tags(body)} :: https://knowyourmeme.com{href}")
-    lines.append("News feed:")
-    for e in feed_entries(fetch("https://knowyourmeme.com/newsfeed.rss"))[:20]:
-        lines.append(f"- {e['title']} ({e['date'][:16]}) :: {e['link']}")
-    return lines
+        for tag in re.findall(r'<a class="item"[^>]*>', page):
+            title = re.search(r'data-title="([^"]*)"', tag)
+            href = re.search(r'href="(/memes/[^"]+)"', tag)
+            author = re.search(r'data-author="([^"]*)"', tag)
+            if not title or not href or href.group(1) in seen:
+                continue
+            seen.add(href.group(1))
+            lines.append(f"- {html.unescape(title.group(1))} (added by {author.group(1) if author else '?'})"
+                         f" :: https://knowyourmeme.com{href.group(1)}")
+    return lines or ["(no data)"]
 
 
-SUBREDDITS = [
-    ("OutOfTheLoop", "people asking what a new meme or drama is"),
-    ("memes", "mainstream meme formats"),
-    ("MemeEconomy", "people calling rising formats"),
-    ("aww", "viral animals"),
-    ("interestingasfuck", "viral curiosities"),
-    ("popculturechat", "celebrity and pop culture"),
-    ("technology", "tech news"),
-    ("CryptoCurrency", "what crypto people talk about"),
+def templates() -> list[str]:
+    """Imgflip's newest popular meme templates: formats people started using this week."""
+    page = fetch("https://imgflip.com/memetemplates?sort=top-new")
+    lines = []
+    for href, name in re.findall(r'<h3 class="mt-title">\s*<a title="[^"]*" href="([^"]+)">([^<]+)</a>', page):
+        lines.append(f"- {html.unescape(name)} :: https://imgflip.com{href}")
+    return lines[:40] or ["(no data)"]
+
+
+REDDIT_FEEDS = [
+    ("Rising right now in meme communities",
+     "memes+shitposting+whenthe+dankmemes+okbuddyretard+me_irl/rising/.rss?limit=30"),
+    ("People asking what a new meme is",
+     "OutOfTheLoop+PeterExplainsTheJoke+OutOfTheLoop/new/.rss?limit=25"),
+    ("Viral animals today",
+     "aww+AnimalsBeingDerps+AnimalsBeingBros+zoos+capybara/top/.rss?t=day&limit=25"),
+    ("Streamer and TikTok moments today",
+     "LivestreamFail+TikTokCringe+Kick+youtubedrama/top/.rss?t=day&limit=25"),
+    ("AI image and video trends today (new filters and edit styles)",
+     "ChatGPT+aivideo+StableDiffusion+midjourney+singularity/top/.rss?t=day&limit=25"),
+    ("Memecoin traders today",
+     "CryptoMoonShots+solana+memecoins+CryptoCurrency/top/.rss?t=day&limit=20"),
 ]
 
 
 def reddit() -> list[str]:
     lines = []
-    for sub, why in SUBREDDITS:
-        lines.append(f"r/{sub} ({why}):")
-        url = f"https://www.reddit.com/r/{sub}/top/.rss?t=day&limit=10"
+    for label, path in REDDIT_FEEDS:
+        lines.append(f"{label}:")
         # Reddit rate-limits anonymous readers, so go slowly and retry once.
         for attempt in (1, 2):
-            time.sleep(2 if attempt == 1 else 8)
+            time.sleep(4 if attempt == 1 else 20)
             try:
-                for e in feed_entries(fetch(url))[:8]:
-                    lines.append(f"- {e['title']} :: {e['link']}")
+                for e in feed_entries(fetch("https://www.reddit.com/r/" + path))[:22]:
+                    sub = re.search(r"/r/([^/]+)/", e["link"])
+                    lines.append(f"- [{sub.group(1) if sub else '?'}] {e['title'][:170]} :: {e['link']}")
                 break
-            except Exception as err:  # one blocked subreddit should not sink the rest
+            except Exception as err:  # one blocked feed should not sink the rest
                 if attempt == 2:
                     lines.append(f"- (failed: {err})")
     return lines
 
 
-WIKI_SKIP = ("Main_Page", "Special:", "Wikipedia:", "Portal:", "File:", "Help:", "Category:")
+def trend_lists(country: str) -> list[list[str]]:
+    page = fetch(f"https://trends24.in/{country}/")
+    hours = re.findall(r"<ol class=trend-card__list>(.*?)</ol>", page, re.S)
+    return [[html.unescape(t) for t in re.findall(r"class=trend-link>([^<]+)", h)] for h in hours]
 
 
-def wikipedia() -> list[str]:
-    """Most-read English Wikipedia pages. A sudden entrant is a person or thing in the news."""
-    for back in (1, 2, 3):
-        day = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=back)
-        url = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/"
-               + day.strftime("%Y/%m/%d"))
-        try:
-            data = json.loads(fetch(url))
-        except Exception:
-            continue
-        articles = data["items"][0]["articles"]
-        lines = [f"(for {day:%Y-%m-%d})"]
-        for a in articles:
-            if a["article"].startswith(WIKI_SKIP):
-                continue
-            lines.append(f"- {a['article'].replace('_', ' ')} ({a['views']:,} views)")
-            if len(lines) > 40:
-                break
-        return lines
-    return ["(no data)"]
+def streak(name: str, lists: list[list[str]]) -> int:
+    count = 0
+    for older in lists:
+        if name in older:
+            count += 1
+        else:
+            break
+    return count
 
 
-def bluesky() -> list[str]:
-    data = json.loads(fetch("https://public.api.bsky.app/xrpc/app.bsky.unspecced.getTrendingTopics"))
-    lines = []
-    for t in data.get("topics", []) + data.get("suggested", []):
-        desc = t.get("description") or ""
-        lines.append(f"- {t.get('displayName') or t.get('topic')}" + (f" :: {desc}" if desc else ""))
-    return lines[:30]
-
-
-def news() -> list[str]:
-    lines = []
-    for label, url in (
-        ("Top stories", "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"),
-        ("Technology", "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en"),
-        ("Entertainment", "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-US&gl=US&ceid=US:en"),
-    ):
-        lines.append(f"{label}:")
-        for e in feed_entries(fetch(url))[:15]:
-            lines.append(f"- {e['title']}")
-    return lines
-
-
-def polymarket() -> list[str]:
-    """Prediction markets: what people are betting on, with dates. Good for future catalysts."""
-    lines = []
-    for label, query in (
-        ("Most traded in the last 24h", "order=volume24hr&ascending=false&limit=30"),
-        ("Newest markets", "order=startDate&ascending=false&limit=30"),
-    ):
-        lines.append(f"{label}:")
-        events = json.loads(fetch("https://gamma-api.polymarket.com/events?closed=false&active=true&" + query))
-        for e in events:
-            vol = float(e.get("volume24hr") or 0)
-            end = (e.get("endDate") or "")[:10]
-            lines.append(f"- {e.get('title')} (24h vol ${vol:,.0f}, resolves {end or 'n/a'})"
-                         f" :: https://polymarket.com/event/{e.get('slug')}")
-    return lines
-
-
-def dex() -> list[str]:
-    """What memecoin traders are already minting and promoting. Tells you what is NOT early."""
-    lines = ["CoinGecko trending coins:"]
+def x_trends() -> list[str]:
+    """X trends. US: only what entered the list in the last 3 hours. Abroad: the top of the
+    list, because animal and character memes often start in Japan, Thailand, Korea or Brazil."""
+    lines = ["United States, entered the list within the last 3 hours:"]
     try:
-        data = json.loads(fetch("https://api.coingecko.com/api/v3/search/trending"))
-        for c in data.get("coins", [])[:15]:
-            item = c["item"]
-            lines.append(f"- {item['name']} (${item['symbol']}), market cap rank {item.get('market_cap_rank')}")
+        lists = trend_lists("united-states")
+        for rank, name in enumerate(lists[0][:50], 1):
+            hours = streak(name, lists)
+            if hours <= 3:
+                lines.append(f"- #{rank} {name} [{'new this hour' if hours == 1 else f'~{hours}h'}]")
     except Exception as err:
         lines.append(f"- (failed: {err})")
-    lines.append("DexScreener most-boosted tokens (paid promotion, so already known):")
+    for country, label in (("japan", "Japan"), ("thailand", "Thailand"),
+                           ("korea", "South Korea"), ("brazil", "Brazil")):
+        lines.append(f"{label}, top 20 (translate, look for animals, characters, catchphrases):")
+        try:
+            lists = trend_lists(country)
+            lines.append("  " + " | ".join(f"{n} ({streak(n, lists)}h)" for n in lists[0][:20]))
+        except Exception as err:
+            lines.append(f"- (failed: {err})")
+    return lines
+
+
+STOP_NAMES = {"sol", "usdc", "usdt", "weth", "eth", "test", "coin", "token", "the", "official"}
+
+
+def mints() -> list[str]:
+    """Names of coins created in the last hours. When several unrelated people mint the
+    same name, traders have just noticed something. That name is worth looking up."""
+    names: list[tuple[str, str]] = []
+    for network, pages in (("solana", 5), ("base", 2), ("bsc", 1)):
+        for page_no in range(1, pages + 1):
+            try:
+                data = json.loads(fetch(
+                    f"https://api.geckoterminal.com/api/v2/networks/{network}/new_pools?page={page_no}"))
+                for pool in data.get("data", []):
+                    names.append((pool["attributes"]["name"].split(" / ")[0].strip(), network))
+            except Exception:
+                pass
+            time.sleep(0.4)
+    counts = Counter(n.lower() for n, _ in names if n.lower() not in STOP_NAMES and len(n) > 1)
+    lines = [f"{len(names)} newest pools read. Names minted more than once:"]
+    repeated = [(n, c) for n, c in counts.most_common(40) if c >= 2]
+    lines += [f"- {n} x{c}" for n, c in repeated] or ["- (none)"]
+    singles = sorted({n for n, _ in names if counts.get(n.lower(), 0) == 1})
+    lines.append("All other new names: " + ", ".join(singles)[:2500])
+    lines.append("Newest tokens that bought a DexScreener profile (description shows the story they tell):")
     try:
-        boosts = json.loads(fetch("https://api.dexscreener.com/token-boosts/top/v1"))[:25]
-        by_chain: dict[str, list[str]] = {}
-        for b in boosts:
-            by_chain.setdefault(b["chainId"], []).append(b["tokenAddress"])
-        names = {}
-        for chain, addrs in by_chain.items():
-            pairs = json.loads(fetch(f"https://api.dexscreener.com/tokens/v1/{chain}/{','.join(addrs[:30])}"))
-            for p in pairs:
-                addr = p["baseToken"]["address"]
-                best = names.get(addr)
-                if not best or (p.get("liquidity", {}).get("usd") or 0) > best[1]:
-                    names[addr] = (p, p.get("liquidity", {}).get("usd") or 0)
-        for b in boosts:
-            hit = names.get(b["tokenAddress"])
-            if not hit:
+        for token in json.loads(fetch("https://api.dexscreener.com/token-profiles/latest/v1"))[:30]:
+            desc = re.sub(r"\s+", " ", token.get("description") or "")[:150]
+            if desc:
+                lines.append(f"- [{token.get('chainId')}] {desc} :: {token.get('url')}")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
+    return lines
+
+
+def markets() -> list[str]:
+    """Newly opened prediction markets, sports and coin prices left out. A new market means
+    people have just started betting on something, often an event with a rumour attached."""
+    lines = []
+    seen = set()
+    for tag in ("pop-culture", "ai", "elon-musk", "tech", "science", "world", "politics"):
+        try:
+            events = json.loads(fetch(
+                "https://gamma-api.polymarket.com/events?closed=false&active=true"
+                f"&order=startDate&ascending=false&limit=15&tag_slug={tag}"))
+        except Exception as err:
+            lines.append(f"- ({tag} failed: {err})")
+            continue
+        lines.append(f"{tag}:")
+        for e in events:
+            if e.get("slug") in seen:
                 continue
-            p = hit[0]
-            mcap = p.get("marketCap") or p.get("fdv") or 0
-            lines.append(f"- {p['baseToken']['name']} (${p['baseToken']['symbol']}, {p['chainId']},"
-                         f" mcap ${mcap:,.0f}) :: {(b.get('description') or '')[:110]}")
+            seen.add(e.get("slug"))
+            vol = float(e.get("volume24hr") or 0)
+            lines.append(f"- {e.get('title')} (opened {(e.get('startDate') or '')[:10]}, 24h vol ${vol:,.0f},"
+                         f" resolves {(e.get('endDate') or '')[:10] or 'n/a'})"
+                         f" :: https://polymarket.com/event/{e.get('slug')}")
+    return lines or ["(no data)"]
+
+
+# ---------------------------------------------------------- LAGGING sources
+
+def mainstream() -> list[str]:
+    """What everyone has already seen. Anything here is late by definition."""
+    lines = ["Google search trends (US):"]
+    try:
+        root = ET.fromstring(fetch("https://trends.google.com/trending/rss?geo=US"))
+        for item in list(root.iter("item"))[:15]:
+            title = next((c.text for c in item if local(c.tag) == "title"), "")
+            traffic = next((c.text for c in item if local(c.tag) == "approx_traffic"), "")
+            lines.append(f"- {title} ({traffic})")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
+    lines.append("Wikipedia most read yesterday:")
+    try:
+        for back in (1, 2, 3):
+            day = NOW - dt.timedelta(days=back)
+            try:
+                data = json.loads(fetch(
+                    "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/"
+                    + day.strftime("%Y/%m/%d")))
+            except Exception:
+                continue
+            shown = 0
+            for a in data["items"][0]["articles"]:
+                if a["article"].startswith(("Main_Page", "Special:", "Wikipedia:", "Portal:", "File:")):
+                    continue
+                lines.append(f"- {a['article'].replace('_', ' ')} ({a['views']:,})")
+                shown += 1
+                if shown >= 25:
+                    break
+            break
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
+    lines.append("Headlines:")
+    try:
+        for e in feed_entries(fetch("https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"))[:12]:
+            lines.append(f"- {e['title']}")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
+    lines.append("Know Your Meme news feed (once it is here, it is widely known):")
+    try:
+        for e in feed_entries(fetch("https://knowyourmeme.com/newsfeed.rss"))[:12]:
+            lines.append(f"- {e['title']}")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
+    lines.append("CoinGecko trending coins (already running):")
+    try:
+        data = json.loads(fetch("https://api.coingecko.com/api/v3/search/trending"))
+        lines.append("  " + ", ".join(f"{c['item']['name']} (${c['item']['symbol']})" for c in data.get("coins", [])[:15]))
     except Exception as err:
         lines.append(f"- (failed: {err})")
     return lines
 
 
 SECTIONS = {
-    "x": ("X / TWITTER TRENDS (US)", x_trends),
-    "google": ("GOOGLE SEARCH TRENDS (US)", google_trends),
-    "kym": ("KNOW YOUR MEME", kym),
-    "reddit": ("REDDIT TOP OF THE DAY", reddit),
-    "wikipedia": ("WIKIPEDIA MOST READ", wikipedia),
-    "bluesky": ("BLUESKY TRENDING", bluesky),
-    "news": ("GOOGLE NEWS HEADLINES", news),
-    "polymarket": ("POLYMARKET", polymarket),
-    "dex": ("ALREADY TRADING (COINGECKO + DEXSCREENER)", dex),
+    "tiktok": ("EARLY: TIKTOK TRENDS BY FIRST-SEEN DATE", tiktok),
+    "templates": ("EARLY: BRAND-NEW MEME TEMPLATES (IMGFLIP)", templates),
+    "kym": ("EARLY: NEWEST KNOW YOUR MEME ENTRIES AND SUBMISSIONS", kym),
+    "reddit": ("EARLY: REDDIT RISING AND NICHE", reddit),
+    "x": ("EARLY: X TRENDS, FRESH AND FOREIGN", x_trends),
+    "mints": ("EARLY: COIN NAMES BEING MINTED RIGHT NOW", mints),
+    "markets": ("EARLY: NEWLY OPENED PREDICTION MARKETS", markets),
+    "mainstream": ("LAGGING: ALREADY MAINSTREAM (only to recognise what is late)", mainstream),
 }
 
 
@@ -273,11 +352,11 @@ def run(name: str) -> str:
 
 
 def main() -> None:
-    wanted = [a for a in sys.argv[1:] if a in SECTIONS] or list(SECTIONS)
     unknown = [a for a in sys.argv[1:] if a not in SECTIONS]
     if unknown:
         sys.exit(f"Unknown section(s): {', '.join(unknown)}. Choose from: {', '.join(SECTIONS)}")
-    print(f"Meme Radar pulse, {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC\n")
+    wanted = sys.argv[1:] or list(SECTIONS)
+    print(f"Meme Radar pulse, {NOW:%Y-%m-%d %H:%M} UTC\n")
     with ThreadPoolExecutor(max_workers=len(wanted)) as pool:
         for block in pool.map(run, wanted):
             print(block)

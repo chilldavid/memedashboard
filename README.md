@@ -21,12 +21,13 @@ internet and in the world that could become a memecoin.
 | --- | --- |
 | `index.html` | The dashboard page. Published as a Claude artifact. |
 | `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
-| `tools/pulse.py` | Pulls X trends, Google Trends, Know Your Meme, Reddit, Wikipedia, Bluesky, Google News, Polymarket and coin listings into one text digest. |
+| `tools/pulse.py` | Collects raw signals into one text digest, earliest sources first: TikTok trends by first-seen date, coin names being minted right now, newly opened prediction markets, new meme templates, Know Your Meme submissions, rising Reddit posts and foreign X trends. Mainstream sources come last and only show what is already late. |
 | `tools/coincheck.py` | Looks up whether a meme already has a coin, and how big and old it is. |
 
 ## Using the dashboard
 
 - **Signals** shows one scan. Pick an older scan with the buttons at the top.
+- **Early finds** come first: small, young things with no real coin yet. Each says how old it is and how strong the evidence is. **Already on the radar** lists the well-known ones for context.
 - The big number is meme potential from 1 to 10. It is not a price forecast.
 - The coloured bar shows how far along the hype is: seed, rising, peaking, fading.
 - The coin label says whether someone has already made a coin for it.

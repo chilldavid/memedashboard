@@ -2,32 +2,51 @@
 
 You are running one scan for Meme Radar, a private dashboard for one person who
 trades memecoins. Three scans run every day (morning, afternoon, evening,
-Europe/Amsterdam time). Your job in this run: find out what is happening on the
-internet and in the world right now that could become a memecoin, and write the
-result into the dashboard's database. Nobody is watching this session, so do
-not ask questions. Make sensible choices and finish.
+Europe/Amsterdam time). Your job in this run: find small, early things on the
+internet that could become a memecoin, and write the result into the
+dashboard's database. Nobody is watching this session, so do not ask
+questions. Make sensible choices and finish.
 
 Dashboard: https://claude.ai/artifact/P7rWUqwpqLkjWtncJQCoS2
 
-## What the owner is looking for
+## The edge rule (read this twice)
 
-They made their best trades by seeing a meme before it was popular. Examples of
-what they want caught early:
+The owner made their best trades (Chill Guy, the Nietzschean penguin) by seeing
+a meme before it was popular. Their feedback on the first scan, 13 Nov 2026:
 
-- **Organic memes** with a character people remix: Chill Guy, the Nietzschean
-  penguin, Moo Deng, Punch the monkey. TikTok is where these usually start.
-- **Viral trends and formats**: SNES-Mario-style edits of real people,
-  "Ghiblification" when an AI image filter launched.
-- **News events** with an emotional hook: Peanut the squirrel, a CEO scandal.
-- **Future catalysts**: a dated event people already speculate about, such as a
-  car unveiling rumoured to include flying features. Knowing the date and the
-  rumour in advance is the edge.
-- Anything else that fits the same pattern.
+> "Paws at you is old news, GTA 6 is a bit too on the nose. To have an edge
+> over others I need smaller information. We can't rely on the big news or
+> big pages like Know Your Meme to cover the meme. By that time it's already
+> relatively late."
 
-The earlier the better. A meme with a fresh Know Your Meme entry, many people
-making their own versions, and no coin yet is the ideal find. A coin already at
-$15M with an influencer on it is worth one line so the owner knows the current
-runner, but it is not a find.
+They liked the items that were small, had no coin, and were honestly labelled
+as unconfirmed.
+
+So the scan is judged on its **early finds**, not on coverage:
+
+- An **early find** is young or still tiny, has no coin above roughly $150k
+  (ideally none at all), and has not reached mainstream news or a confirmed
+  Know Your Meme entry with a news post. A raw Know Your Meme submission is
+  fine. So is a single tracker listing, one viral post, or a hunch.
+- Anything bigger is **known**. Known things get one compact line each, six at
+  most, so the owner can see what the crowd is already on. Never lead with them.
+- **Thin evidence is welcome when labelled.** A one-source lead marked "thin"
+  is more useful than a well-documented meme everyone has seen. Do not drop
+  something because you could not confirm it. Say what you could not confirm.
+- **Absence is a signal.** No Know Your Meme entry, no news article and no
+  coin are good signs for an early find. Say so in the summary.
+- **Big events: skip the obvious, find the small thing inside.** Do not list
+  "GTA 6 launches" as a find. Look for the unclaimed side character, animal,
+  in-game brand, catchphrase or glitch connected to it.
+- Aim for 8 or more early finds per scan. If the internet is quiet, list
+  fewer and say so. Never pad.
+
+What the owner wants caught, in their words: organic memes with a character
+people remix (Chill Guy, Moo Deng, Punch the monkey), mostly starting on
+TikTok; viral edit styles (SNES-Mario edits of real people, "Ghiblification"
+when an AI filter launched); news with an emotional hook (Peanut the
+squirrel); and future catalysts where a dated event has a rumour attached
+(a car unveiling rumoured to fly).
 
 ## Steps
 
@@ -36,7 +55,7 @@ runner, but it is not a find.
 2. **Read what is already known** (ArtifactData, url above):
    - `query` collection `scans`, `order_by` `at` desc, `limit` 4, with an
      `out_dir` in your scratchpad. Read the newest scan in full and skim the
-     others. You need the existing `slug` values and scores.
+     others. You need the existing `slug` values, scores and coin sizes.
    - `list` collection `catalysts`.
    - `list` collection `watch`. These are items the owner starred. Every
      starred slug must appear in your scan with a fresh `update`, even if the
@@ -50,27 +69,37 @@ runner, but it is not a find.
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
    ```
 
-   then read the file. It covers X trends, Google Trends, Know Your Meme,
-   Reddit, Wikipedia most-read, Bluesky, Google News, Polymarket and what is
-   already trading. If a section failed, carry on without it. If the repo is
-   missing, fetch the same sources yourself (the URLs are in `tools/pulse.py`
-   at https://github.com/chilldavid/memedashboard).
+   then read the whole file. If a section failed, carry on without it.
+   What each section is for, most useful first:
+
+   | Section | How to use it |
+   | --- | --- |
+   | TikTok by first-seen date | The best early source. Start with entries first seen in the last 7 days. "Character reference" and "Meme" types matter most. Dances and audio trends rarely become coins. |
+   | Coin names being minted | A name minted by several people in the last hour means traders just noticed something. Find out what. If you cannot, list it anyway as an unexplained cluster. |
+   | Newly opened prediction markets | People have just started betting on these. Look for rumoured releases and reveals. Pair them with mint names (a rumoured product name often gets minted the same day). |
+   | Brand-new meme templates | Formats people started using this week. |
+   | Know Your Meme newest | Mostly submissions. Check the page: many describe memes that are months old. Only the genuinely recent ones count. |
+   | Reddit rising and niche | Skim for a character, animal or phrase appearing more than once. |
+   | X trends, fresh and foreign | Translate the Japanese, Thai, Korean and Brazilian lists. Zoo animals and characters from Asia have become some of the biggest coins. |
+   | Lagging: already mainstream | Use only to recognise what is late. Anything prominent here is "known". |
 
 4. **Search for what the pulse cannot see.** Run several WebSearch calls in
-   one turn. Always include:
-   - TikTok: new trends, sounds and memes this week (TikTok cannot be read
-     directly, so trend trackers and Know Your Meme are the window into it).
-   - Viral animals and zoo babies this week.
-   - New AI image or video filters and edit styles going viral.
-   - Upcoming launches, unveilings, releases, trials and other dated events
-     in the next six weeks that people are already speculating about.
-   Use `mode: "extended"` for these, because freshness matters.
+   one turn, `mode: "extended"`. Always include:
+   - New TikTok characters and memes from the last few days (try English and
+     Spanish, and add Japanese or Portuguese when a lead points there).
+   - Animals going viral at zoos or shelters this week, especially outside
+     the US, and whether they have a name.
+   - AI image and video tools released or leaked this week, and any edit
+     style people are making with them.
+   - Dated events in the next six weeks with a rumour attached.
+   - Each unexplained mint cluster and each promising lead from step 3.
+   TikTok and X cannot be opened directly from here. Trend trackers, search
+   results and TikTok "discover" page titles are the window into them.
 
-5. **Pick 15 to 25 candidates and dig into each.** For Know Your Meme
-   entries, fetch the page with curl and read the About, Origin and Spread
-   sections. For news, confirm with a second source. Find when it started, how
-   fast it is growing, and whether ordinary people are making their own
-   versions. Drop anything you cannot stand behind.
+5. **Dig into each lead.** For each one find: when it started, a number that
+   shows size (views, videos, likes), whether ordinary people are making
+   their own versions, and whether it has a clear character or symbol. Open
+   the tracker's detail page or the Know Your Meme page with curl.
 
 6. **Check for existing coins.**
 
@@ -78,22 +107,22 @@ runner, but it is not a find.
    python3 tools/coincheck.py "exact meme name" "catchphrase" "likely ticker"
    ```
 
-   Try two or three spellings per candidate. The verdict only counts tokens
-   whose name matches. Look at age and volume too: a pool with a large market
-   cap and almost no volume is fake.
+   Try two or three spellings per lead. The verdict only counts tokens whose
+   name matches. Look at age and volume too: a pool with a large market cap
+   and almost no volume is fake, and the same token deployed on several
+   chains in the same minute is one bot, not several people.
 
 7. **Write the scan** as one document in collection `scans` (schema below),
-   using a JSON file and ArtifactData `set` with `file_path`. Keep 8 to 15
-   items. Quality over quantity: a quiet scan with 6 honest items is fine.
+   using a JSON file and ArtifactData `set` with `file_path`.
 
 8. **Update the catalyst calendar** (collection `catalysts`, one document per
-   event, id = slug). Add new dated events, update ones whose date or facts
-   changed (pass `if_version`), and delete ones more than two days past. Do
-   these writes in one `batch`.
+   event, id = slug). Prefer small, rumour-driven catalysts over events
+   everybody has in their calendar. Add new ones, update changed ones (pass
+   `if_version`), delete ones more than two days past. One `batch`.
 
-9. **Finish** with a three-line plain-text summary: the best new find, the
-   biggest change since the last scan, and anything that needs attention
-   today. Do not commit, push, open a pull request, or republish the page.
+9. **Finish** with a three-line plain-text summary: the best early find, the
+   biggest change since the last scan, and anything that needs a look today.
+   Do not commit, push, open a pull request, or republish the page.
 
 ## Scan document
 
@@ -104,8 +133,8 @@ Collection `scans`, document id = UTC time like `2026-11-13T1846Z`.
   "at": "2026-11-13T18:46:00Z",
   "day": "2026-11-13",
   "slot": "evening",
-  "headline": "One sentence with the two or three things that matter most.",
-  "notes": "Two to four sentences: what changed since the last scan, the market mood, and anything seen but too thin to list.",
+  "headline": "One sentence naming the two or three best early finds.",
+  "notes": "Two to four sentences: what changed since the last scan, the market mood, and leads that were too weak to list.",
   "items": []
 }
 ```
@@ -114,51 +143,64 @@ Collection `scans`, document id = UTC time like `2026-11-13T1846Z`.
 - `day` and `slot` use Europe/Amsterdam time. Get them with
   `TZ=Europe/Amsterdam date "+%Y-%m-%d %H"`. Hour before 11 is `morning`,
   11 to 16 is `afternoon`, 17 or later is `evening`.
+- The headline is about early finds only.
 
 Each entry in `items`:
 
 ```json
 {
-  "slug": "snow-leopard-paws-at-you",
+  "slug": "mely-rants-i-hate-chocolate",
+  "tier": "early",
   "title": "Short name of the thing",
   "category": "meme",
-  "stage": "rising",
-  "score": 8,
-  "summary": "What it is, where it started and when, how it is spreading. Two or three sentences with concrete numbers and dates.",
+  "stage": "seed",
+  "score": 7,
+  "started": "2026-11-11",
+  "proof": "some",
+  "summary": "What it is, where it started, how it is spreading. Two or three sentences with concrete numbers and dates. Say what is missing (no Know Your Meme entry, no news) when that is the case.",
   "why": "Why it could become a coin. One or two sentences.",
   "update": "Only for items seen in an earlier scan: what changed since then.",
   "risk": "The main reason this could fail or be a trap.",
-  "tickers": ["$PAWS"],
-  "platforms": ["TikTok", "X"],
-  "coin": { "status": "exists", "note": "$paws on Solana, about $1.1M market cap, 17 days old.", "url": "https://dexscreener.com/..." },
-  "evidence": [ { "label": "Know Your Meme entry", "url": "https://..." } ]
+  "tickers": ["$MELY"],
+  "platforms": ["TikTok"],
+  "coin": { "status": "none", "note": "No matching token.", "url": "https://dexscreener.com/..." },
+  "evidence": [ { "label": "Trend tracker page", "url": "https://..." } ]
 }
 ```
 
 - `slug`: lowercase letters, digits and hyphens. **Reuse the exact slug from
   earlier scans when it is the same thing.** The dashboard uses it to show
   "new" versus "seen in 4 scans" and to connect stars.
+- `tier`: `early` or `known`, by the edge rule above. For `known` items only
+  `slug`, `tier`, `title`, `category`, `score`, `summary` (one sentence),
+  `coin`, `started` and `update` are shown, so keep them short.
 - `category`: `meme` (a character or image people remix, including viral
   animals), `trend` (a format, edit style, dance or challenge), `news` (a real
-  event), `catalyst` (a dated future event within about a week), `other`.
-- `stage`: `seed` (a few days old, small numbers, few outlets noticed),
-  `rising` (growing fast, variants appearing, first explainers),
-  `peaking` (mainstream coverage, brands and influencers joining),
-  `fading` (volume and posts dropping).
+  event), `catalyst` (a dated future event), `other` (for example an
+  unexplained mint cluster).
+- `stage`: `seed` (days old, small numbers), `rising` (growing fast, variants
+  appearing), `peaking` (mainstream coverage, brands and influencers),
+  `fading` (posts and volume dropping).
+- `started`: the date it was first seen anywhere, `YYYY-MM-DD`. Your best
+  estimate is fine. The dashboard shows it as an age, which is the first
+  thing the owner looks at. Leave it out only if you truly cannot tell.
+- `proof`: `thin` (one source, or a hunch from a pattern), `some` (two
+  independent sources or one source with hard numbers), `solid` (well
+  documented, which usually also means it is no longer early).
 - `score`, 1 to 10, is meme potential, not a price forecast. Add up roughly:
-  a clear character or symbol, many people making their own versions, spread
-  across more than one platform, an obvious name or ticker, an emotional hook
-  (cute, funny, unfair), and still being early. 8 or more should be rare.
+  a clear character or symbol, many people making their own versions, an
+  obvious name or ticker, an emotional hook (cute, funny, unfair), and room
+  left to grow. 8 or more should be rare.
 - `coin.status`: `none` (nothing with real liquidity), `micro` (largest under
   $250k market cap), `exists` ($250k to $20M), `crowded` (over $20M). Put the
   name, chain, market cap and age of the largest one in `note`.
 - `evidence`: one to four real links you actually opened or received from a
   search. Never invent a URL.
-- `update`: leave out for new items. For returning items compare with the
-  previous scan: views, coin market cap, new coverage, or "no change".
 
-Returning items stay in the scan while they are still alive. When something
-has clearly died, give it one last entry with stage `fading`, then drop it.
+Returning items stay while they are alive. When an early find grows up (coin
+passes about $150k, or news covers it), move it to `known` and say so in
+`update`. When something has died, give it one last entry with stage
+`fading`, then drop it.
 
 ## Catalyst document
 
@@ -166,15 +208,15 @@ Collection `catalysts`, document id = slug.
 
 ```json
 {
-  "slug": "gta-6-launch",
-  "title": "GTA 6 release",
-  "date": "2026-11-19",
-  "dateLabel": "Confirmed by Rockstar",
-  "confidence": "confirmed",
-  "summary": "What happens and why people care.",
+  "slug": "gemini-krypton-release",
+  "title": "Rumoured Gemini Krypton release",
+  "date": null,
+  "dateLabel": "No date. A prediction market opened on 11 Nov.",
+  "confidence": "rumour",
+  "summary": "What might happen and why people care.",
   "why": "The meme angle and what to watch for.",
-  "tickers": ["$GATO"],
-  "coin": { "status": "exists", "note": "..." },
+  "tickers": ["$KRYPTON"],
+  "coin": { "status": "none", "note": "..." },
   "evidence": [ { "label": "...", "url": "https://..." } ],
   "updatedAt": "2026-11-13T18:46:00Z"
 }
@@ -182,20 +224,22 @@ Collection `catalysts`, document id = slug.
 
 - `date` is `YYYY-MM-DD`, or `null` when no date is known.
 - `confidence`: `confirmed`, `likely` or `rumour`.
-- Look especially for events with a rumour attached (a surprise feature, a
-  guest, a reveal), because the rumour is what makes it memeable.
+- The rumour is what makes an event memeable. An event with a surprise
+  feature, guest or reveal attached is worth more than a bigger event with
+  nothing unknown about it.
 
 ## Rules
 
 - **Be honest about evidence.** Say when something comes from a single
-  source, when a number is approximate, or when you could not confirm it.
+  source, when a number is approximate, or when you could not find the cause.
   Never fill a gap with a guess presented as fact.
 - **Plain language.** The owner is a beginner. Short sentences, no jargon
   without a few words of explanation, no hype.
 - **No trading advice.** Describe what exists and how early it is. Never say
   buy or sell, never predict a price.
-- **Flag traps** in `risk`: copycat tokens, fake volume, one influencer
-  driving the price, trademark owners, real people who could be harmed.
+- **Flag traps** in `risk`: copycat tokens, fake volume, one deployer on many
+  chains, one influencer driving the price, trademark owners, real people who
+  could be harmed, children.
 - **Skip the grim stuff.** Do not list human deaths, disasters or violence
   as coin ideas, even though coins for them exist.
 - Read-only on the outside world: no posting, no purchases, no sign-ups.

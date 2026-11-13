@@ -146,6 +146,20 @@ body {
 .mr-conf[data-conf="likely"] { color: var(--rising); }
 .mr-conf[data-conf="rumour"] { color: var(--fade); }
 
+.mr-section { display: flex; flex-direction: column; gap: 14px; }
+.mr-section + .mr-section { margin-top: 36px; }
+.mr-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; }
+.mr-section-head small { font-family: var(--font-body); font-weight: 400; font-size: 0.8125rem; color: var(--ink-2); }
+.mr-item--known { padding-block: 14px; }
+.mr-item--known .mr-score { font-size: 1.375rem; color: var(--ink-2); }
+.mr-item--known .mr-title { font-size: 1.0625rem; }
+.mr-item--known .mr-text { font-size: 0.9375rem; color: var(--ink-2); }
+.mr-proof { font-weight: 600; white-space: nowrap; }
+.mr-proof[data-proof="thin"] { color: var(--fade); }
+.mr-proof[data-proof="some"] { color: var(--rising); }
+.mr-proof[data-proof="solid"] { color: var(--seed); }
+.mr-age { color: var(--ink-2); white-space: nowrap; }
+
 .mr-empty { border: 1px dashed var(--line); border-radius: 10px; padding: 28px 20px; color: var(--ink-2); }
 .mr-empty h2 { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 .mr-empty p { margin: 0; max-width: 60ch; }
@@ -189,6 +203,7 @@ body {
     <label class="mr-sort" for="mr-sort">Sort
       <select id="mr-sort">
         <option value="score">Highest score</option>
+        <option value="young">Youngest first</option>
         <option value="early">Earliest stage</option>
         <option value="new">New first</option>
       </select>
@@ -212,6 +227,8 @@ body {
   var STAGES = ["seed", "rising", "peaking", "fading"];
   var STAGE_LABEL = { seed: "Seed", rising: "Rising", peaking: "Peaking", fading: "Fading" };
   var COIN_LABEL = { none: "No coin yet", micro: "Tiny coins only", exists: "Coin exists", crowded: "Crowded" };
+  var PROOF_LABEL = { thin: "Thin evidence", some: "Some evidence", solid: "Solid evidence" };
+  var PROOF_HINT = { thin: "One source or a hunch. Check it yourself.", some: "Seen in more than one place.", solid: "Well documented, so others have seen it too." };
   var SLOTS = ["morning", "afternoon", "evening"];
   var SLOT_LABEL = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
   var ID_OK = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
@@ -445,6 +462,23 @@ body {
     return wrap;
   }
 
+  function ageNode(started) {
+    var diff = str(started) ? dayDiff(started) : null;
+    if (diff === null || diff > 0) return null;
+    var days = -diff;
+    var p = started.split("-").map(Number);
+    var when = new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    var old = days === 0 ? "today" : days === 1 ? "1 day old" : days < 60 ? days + " days old" : Math.round(days / 30) + " months old";
+    return el("span", { class: "mr-age", title: "When this was first seen anywhere", text: "Started " + when + " · " + old });
+  }
+
+  function proofNode(proof) {
+    if (!PROOF_LABEL[proof]) return null;
+    return el("span", { class: "mr-proof", "data-proof": proof, title: PROOF_HINT[proof], text: PROOF_LABEL[proof] });
+  }
+
+  function isKnown(it) { return it && it.tier === "known"; }
+
   function starButton(slug, title) {
     if (!ID_OK.test(slug) || !db) return null;
     var on = !!state.watch[slug];
@@ -483,7 +517,7 @@ body {
     return nodes;
   }
 
-  function signalRow(it, hist, extraNote) {
+  function signalRow(it, hist, extraNote, compact) {
     var slug = str(it.slug);
     var cat = CATS[it.category] ? it.category : "other";
     var score = Number(it.score);
@@ -497,15 +531,21 @@ body {
     var star = starButton(slug, str(it.title));
     if (star) top.appendChild(star);
 
-    var meta = el("div", { class: "mr-meta" }, stageNode(it.stage), coinNode(it.coin));
+    var meta = el("div", { class: "mr-meta" }, compact ? null : stageNode(it.stage), coinNode(it.coin), ageNode(it.started), compact ? null : proofNode(it.proof));
     var platforms = list(it.platforms).filter(function (p) { return str(p); });
-    if (platforms.length) meta.appendChild(el("span", { class: "mr-platforms", text: platforms.slice(0, 5).join(" · ") }));
+    if (platforms.length && !compact) meta.appendChild(el("span", { class: "mr-platforms", text: platforms.slice(0, 5).join(" · ") }));
 
     var body = el("div", { class: "mr-body" }, top, el("h3", { class: "mr-title", text: str(it.title) || "Untitled" }), meta);
-    detailNodes(it).forEach(function (n) { if (n) body.appendChild(n); });
+    if (compact) {
+      body.appendChild(el("p", { class: "mr-text", text: str(it.summary) }));
+      var upd = sub("Since last scan:", it.update);
+      if (upd) body.appendChild(upd);
+    } else {
+      detailNodes(it).forEach(function (n) { if (n) body.appendChild(n); });
+    }
 
     var scoreBox = el("div", { class: "mr-score", title: "Meme potential, 1 to 10" }, isNaN(score) ? "–" : String(Math.round(score)), el("small", { text: "/10" }));
-    return el("article", { class: "mr-item" }, scoreBox, body);
+    return el("article", { class: compact ? "mr-item mr-item--known" : "mr-item" }, scoreBox, body);
   }
 
   function empty(title, text) {
@@ -532,12 +572,29 @@ body {
       var byScore = (Number(b.score) || 0) - (Number(a.score) || 0);
       if (state.sort === "early") return stageRank(a) - stageRank(b) || byScore;
       if (state.sort === "new") return (hist[str(a.slug)] ? 1 : 0) - (hist[str(b.slug)] ? 1 : 0) || byScore;
+      if (state.sort === "young") {
+        var sa = str(a.started) || "0000", sb = str(b.started) || "0000";
+        return sa > sb ? -1 : sa < sb ? 1 : byScore;
+      }
       return byScore;
     });
     if (!shown.length) { main.appendChild(empty("Nothing in this scan", "This scan did not find anything worth flagging in this category.")); return; }
-    var box = el("div", { class: "mr-list" });
-    shown.forEach(function (it) { box.appendChild(signalRow(it, hist, null)); });
-    main.appendChild(box);
+    var early = shown.filter(function (it) { return !isKnown(it); });
+    var known = shown.filter(isKnown);
+    if (early.length) {
+      var box = el("div", { class: "mr-list" });
+      early.forEach(function (it) { box.appendChild(signalRow(it, hist, null, false)); });
+      main.appendChild(el("section", { class: "mr-section" },
+        el("h2", { class: "mr-section-head" }, "Early finds", el("small", { text: "Small, young, and with no real coin yet. Evidence is often thin." })),
+        box));
+    }
+    if (known.length) {
+      var box2 = el("div", { class: "mr-list" });
+      known.forEach(function (it) { box2.appendChild(signalRow(it, hist, null, true)); });
+      main.appendChild(el("section", { class: "mr-section" },
+        el("h2", { class: "mr-section-head" }, "Already on the radar", el("small", { text: "Widely seen or already has a sizeable coin. Listed for context." })),
+        box2));
+    }
   }
 
   function upcoming() {
@@ -601,9 +658,9 @@ body {
       if (!found) state.catalysts.forEach(function (c) { if (!found && c.slug === slug) found = c; });
       if (found) {
         var note = foundScan ? "Last update " + ago(foundScan.at) : "From the catalyst calendar";
-        box.appendChild(signalRow(found, null, note));
+        box.appendChild(signalRow(found, null, note, false));
       } else {
-        box.appendChild(signalRow({ slug: slug, title: state.watch[slug].title || slug, summary: "No recent scan mentions this. The next scan will check on it." }, null, null));
+        box.appendChild(signalRow({ slug: slug, title: state.watch[slug].title || slug, summary: "No recent scan mentions this. The next scan will check on it." }, null, null, false));
       }
     });
     main.appendChild(box);
@@ -655,7 +712,7 @@ body {
   });
   try {
     var savedSort = localStorage.getItem("mr-sort");
-    if (savedSort === "score" || savedSort === "early" || savedSort === "new") { state.sort = savedSort; $("mr-sort").value = savedSort; }
+    if (savedSort === "score" || savedSort === "early" || savedSort === "new" || savedSort === "young") { state.sort = savedSort; $("mr-sort").value = savedSort; }
   } catch (err) { /* optional */ }
   if (location.hash) state.tab = ["signals", "calendar", "starred"].indexOf(location.hash.replace("#", "")) >= 0 ? location.hash.replace("#", "") : "signals";
 
