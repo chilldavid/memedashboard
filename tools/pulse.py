@@ -92,6 +92,13 @@ def tiktok() -> list[str]:
                          f" :: {strip_tags(desc)[:260]} :: https://trendhaus.ai{href}")
     except Exception as err:
         lines.append(f"- (failed: {err})")
+    lines.append("Tokchart, fastest-growing TikTok hashtags worldwide this week (free top 10):")
+    try:
+        page = strip_tags(re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", fetch("https://tokchart.com/tiktok-trending-hashtags"), flags=re.S))
+        for rank, tag, growth in re.findall(r"(\d+) (?:\d+|–|New) (#\S+) ([+-]\d+%)", page)[:10]:
+            lines.append(f"- {tag} {growth} (rank {rank})")
+    except Exception as err:
+        lines.append(f"- (failed: {err})")
     lines.append("ViralRemix, trends whose daily new-video count is GROWING:")
     try:
         page = fetch("https://viralremix.org/tiktok-trends")
