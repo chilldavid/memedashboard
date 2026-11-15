@@ -134,7 +134,8 @@ def check(term: str) -> None:
         created = exact[0].get("pairCreatedAt")
         if created:
             days = (dt.datetime.now(dt.timezone.utc).timestamp() * 1000 - created) / 86_400_000
-            flag = "LATE: the main coin has traded for more than 3 days" if days > 3 else "still fresh"
+            flag = ("LATE: the main coin has traded for more than 3 days" if days > 3 and top_mcap >= 50_000
+                    else "only a tiny coin, not late" if days > 3 else "still fresh")
             print(f"main coin created {days:.1f} days ago ({flag})")
     if loose:
         print(f"  loosely related, not counted ({len(loose)}):")
