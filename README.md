@@ -21,6 +21,7 @@ internet and in the world that could become a memecoin.
 | --- | --- |
 | `index.html` | The dashboard page. Published as a Claude artifact. |
 | `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
+| `tools/runners.py` | The fastest signal: coins under 72 hours old that already trade over $50k a day, grouped by name, with DexScreener links and PvP flags. Each scan works backwards from these to the meme behind them. |
 | `tools/pulse.py` | Collects raw signals into one text digest, earliest sources first: TikTok trends by first-seen date, coin names being minted right now, newly opened prediction markets, new meme templates, Know Your Meme submissions, rising Reddit posts and foreign X trends. Mainstream sources come last and only show what is already late. |
 | `tools/shorts.py` | Stand-in for TikTok. Measures a meme on YouTube, where TikTok memes get reposted: real age, recent uploads, and how many different channels made a version. |
 | `tools/coincheck.py` | Looks up whether a meme already has a coin, and how big and old it is. |
@@ -59,3 +60,15 @@ python3 tools/coincheck.py "chill guy" "moo deng"
 
 Most memecoins go to zero, and a coin sharing a meme's name is often a
 copycat or a scam. The dashboard finds memes. It does not tell you what to buy.
+
+## Where the scans get their instructions
+
+Scheduled scans cannot open this GitHub repository. So the playbook and the
+four tools are also stored in the dashboard's database, in the `config`
+collection (one document per file, with `path` and `text`). Each scan
+downloads them from there before it starts.
+
+**After changing `SCAN_PLAYBOOK.md` or anything in `tools/`, ask Claude to
+copy the new versions into the dashboard's `config` collection**, or the
+scans keep using the old ones.
+

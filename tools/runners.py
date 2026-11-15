@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Fresh runners: coins under 72 hours old that already have real trading.
+
+This is the fastest signal Meme Radar has. When a meme starts to catch on,
+someone mints a coin within hours, and the coin starts trading before any
+tracker, explainer page or news site writes about the meme. Frutiger Aero
+Yams had a coin pumping 5 to 6 days before the scans listed it. This list
+would have shown it on day one.
+
+Each line is a lead, not a find. The scan's job is to work out what meme or
+event is behind each name, and whether it is still early.
+
+Usage:
+    python3 tools/runners.py              # Solana and Base, coins under 72h
+    python3 tools/runners.py --hours 24   # only coins under 24h
+
+Several pools with the same name are grouped. Two or more sizeable pools for
+one name is a PvP situation (competing coins for the same meme), and both
+are linked.
+
+Only uses the Python standard library.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import sys
+import time
+import urllib.request
+
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+NOW = dt.datetime.now(dt.timezone.utc)
+MIN_VOLUME = 50_000      # 24h trading volume in dollars, to skip dust
+PVP_SHARE = 0.25         # a second coin this big relative to the leader counts as a rival
+STABLE_QUOTES = {"SOL", "USDC", "USDT", "WETH", "ETH", "WSOL"}
+
+# (network, durations, pages). GeckoTerminal allows about 30 calls a minute.
+PLAN = [("solana", ("1h", "6h", "24h"), 5), ("base", ("6h", "24h"), 2)]
+
+
+def get(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        return json.load(resp)
+
+
+def num(value) -> float:
+    try:
+        return float(value or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def collect(max_hours: float) -> dict[str, dict]:
+    pools: dict[str, dict] = {}
+    for network, durations, pages in PLAN:
+        for duration in durations:
+            for page in range(1, pages + 1):
+                url = (f"https://api.geckoterminal.com/api/v2/networks/{network}/trending_pools"
+                       f"?duration={duration}&page={page}")
+                data = None
+                for attempt in range(3):
+                    time.sleep(2.2 if attempt == 0 else 15)
+                    try:
+                        data = get(url)
+                        break
+                    except Exception:
+                        continue
+                if not data:
+                    continue
+                for pool in data.get("data", []):
+                    a = pool["attributes"]
+                    created = dt.datetime.fromisoformat(a["pool_created_at"].replace("Z", "+00:00"))
+                    hours = (NOW - created).total_seconds() / 3600
+                    volume = num(a.get("volume_usd", {}).get("h24"))
+                    if hours > max_hours or volume < MIN_VOLUME:
+                        continue
+                    base = pool.get("relationships", {}).get("base_token", {}).get("data", {}).get("id", "")
+                    pools[a["address"]] = {
+                        "network": network,
+                        "token": base.split("_", 1)[-1],
+                        "address": a["address"],
+                        "name": a["name"].split(" / ")[0].strip(),
+                        "quote": a["name"].split(" / ")[-1].strip(),
+                        "hours": hours,
+                        "mcap": num(a.get("market_cap_usd")) or num(a.get("fdv_usd")),
+                        "volume": volume,
+                        "change": num(a.get("price_change_percentage", {}).get("h24")),
+                    }
+    return pools
+
+
+def token_ages(pools: dict[str, dict]) -> None:
+    """A new pool can belong to an old coin. Ask DexScreener when each token's
+    first pool was created, and keep that as the coin's real age."""
+    by_chain: dict[str, set[str]] = {}
+    for p in pools.values():
+        if p["token"]:
+            by_chain.setdefault(p["network"], set()).add(p["token"])
+    first: dict[str, float] = {}
+    for chain, tokens in by_chain.items():
+        tokens = sorted(tokens)
+        for i in range(0, len(tokens), 30):
+            try:
+                pairs = get(f"https://api.dexscreener.com/tokens/v1/{chain}/{','.join(tokens[i:i + 30])}")
+            except Exception:
+                continue
+            for pair in pairs if isinstance(pairs, list) else []:
+                created = pair.get("pairCreatedAt")
+                addr = pair.get("baseToken", {}).get("address", "")
+                if created and addr:
+                    first[addr] = min(first.get(addr, created), created)
+            time.sleep(0.5)
+    for p in pools.values():
+        created = first.get(p["token"])
+        if created:
+            p["hours"] = max(p["hours"], (NOW.timestamp() * 1000 - created) / 3_600_000)
+
+
+def key(name: str) -> str:
+    return re.sub(r"[^a-z0-9぀-ヿ一-鿿]", "", name.lower().lstrip("$"))
+
+
+def main() -> None:
+    hours = 72.0
+    if "--hours" in sys.argv:
+        hours = float(sys.argv[sys.argv.index("--hours") + 1])
+    pools = collect(hours)
+    token_ages(pools)
+    pools = {k: p for k, p in pools.items() if p["hours"] <= hours}
+    groups: dict[str, list[dict]] = {}
+    for p in pools.values():
+        if p["name"].upper() in STABLE_QUOTES:
+            continue
+        groups.setdefault(key(p["name"]), []).append(p)
+    ranked = sorted(groups.values(), key=lambda g: max(x["volume"] for x in g), reverse=True)
+    print(f"Fresh runners: {len(ranked)} coin names under {hours:.0f}h old with over ${MIN_VOLUME:,} traded in 24h "
+          f"(newest first within each name). Find the meme behind each one.")
+    for group in ranked:
+        group.sort(key=lambda x: x["mcap"], reverse=True)
+        leader = group[0]
+        rivals = [x for x in group[1:] if x["mcap"] >= PVP_SHARE * leader["mcap"] and x["mcap"] >= 20_000]
+        tag = " [PvP: competing coins]" if rivals else ""
+        youngest = min(x["hours"] for x in group)
+        print(f"- {leader['name']}{tag}: youngest coin {youngest:.0f}h old")
+        for p in [leader] + rivals[:2]:
+            print(f"    {p['name']} on {p['network']} (paired with {p['quote']}): mcap ${p['mcap']:,.0f}, "
+                  f"24h volume ${p['volume']:,.0f}, {p['change']:+.0f}% 24h, coin {p['hours']:.0f}h old"
+                  f" :: https://dexscreener.com/{p['network']}/{p['address']}")
+
+
+if __name__ == "__main__":
+    main()

@@ -70,6 +70,17 @@ def matches(term: str, pair: dict) -> bool:
     return bool(words) and all(w in hay for w in words)
 
 
+def fake(p: dict) -> bool:
+    """Pools that show a big market cap but nobody trades, or where the 'liquidity'
+    equals the whole market cap, are usually placeholders or scams. Skip them."""
+    mcap = p.get("marketCap") or p.get("fdv") or 0
+    liq = (p.get("liquidity") or {}).get("usd") or 0
+    vol = (p.get("volume") or {}).get("h24") or 0
+    if mcap >= 100_000 and vol < 1_000:
+        return True
+    return mcap >= 1_000_000 and liq >= 0.9 * mcap
+
+
 def line(p: dict) -> str:
     mcap = p.get("marketCap") or p.get("fdv") or 0
     liq = (p.get("liquidity") or {}).get("usd") or 0
@@ -97,13 +108,34 @@ def check(term: str) -> None:
         if key not in best or liq > ((best[key].get("liquidity") or {}).get("usd") or 0):
             best[key] = p
     ranked = sorted(best.values(), key=lambda p: p.get("marketCap") or p.get("fdv") or 0, reverse=True)
-    exact = [p for p in ranked if matches(term, p)]
+    exact = [p for p in ranked if matches(term, p) and not fake(p)]
     loose = [p for p in ranked if not matches(term, p)]
     top_mcap = (exact[0].get("marketCap") or exact[0].get("fdv") or 0) if exact else 0
     print(f"## {term}")
     print(f"verdict: {verdict(top_mcap)}  ({len(exact)} name-matching tokens with more than ${MIN_LIQUIDITY:,} liquidity)")
     for p in exact[:5]:
         print(line(p))
+    if exact:
+        # Main runner(s): the leader, plus any rival at least a quarter of its size (a PvP).
+        lead_mcap = top_mcap or 1
+        main = [exact[0]] + [p for p in exact[1:4]
+                             if (p.get("marketCap") or p.get("fdv") or 0) >= 0.25 * lead_mcap
+                             and (p.get("marketCap") or p.get("fdv") or 0) >= 20_000][:1]
+        tokens = [{
+            "symbol": "$" + p["baseToken"]["symbol"].lstrip("$")[:16],
+            "chain": p["chainId"],
+            "mcap": round(p.get("marketCap") or p.get("fdv") or 0),
+            "created": dt.datetime.fromtimestamp(p["pairCreatedAt"] / 1000, dt.timezone.utc).strftime("%Y-%m-%d")
+            if p.get("pairCreatedAt") else None,
+            "url": p.get("url"),
+        } for p in main]
+        print("PvP: two competing main coins." if len(tokens) > 1 else "One main coin.")
+        print("coin.tokens = " + json.dumps(tokens, ensure_ascii=False))
+        created = exact[0].get("pairCreatedAt")
+        if created:
+            days = (dt.datetime.now(dt.timezone.utc).timestamp() * 1000 - created) / 86_400_000
+            flag = "LATE: the main coin has traded for more than 3 days" if days > 3 else "still fresh"
+            print(f"main coin created {days:.1f} days ago ({flag})")
     if loose:
         print(f"  loosely related, not counted ({len(loose)}):")
         for p in loose[:2]:

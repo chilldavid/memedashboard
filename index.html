@@ -125,6 +125,9 @@ body {
 .mr-coin-pill[data-coin="micro"] { border-color: var(--seed); color: var(--seed); }
 .mr-coin-pill[data-coin="crowded"] { color: var(--fade); }
 .mr-coin-note { color: var(--ink-2); }
+.mr-token { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; border: 1px solid var(--accent); border-radius: 4px; padding: 1px 7px; text-decoration: none; white-space: nowrap; }
+.mr-token:hover { background: var(--accent-soft); }
+.mr-pvp { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 700; color: var(--peak); border: 1px solid var(--peak); border-radius: 4px; padding: 1px 6px; }
 .mr-platforms { color: var(--ink-2); }
 .mr-text { margin: 0; max-width: 65ch; overflow-wrap: anywhere; }
 .mr-label { font-weight: 600; }
@@ -456,10 +459,26 @@ body {
   function coinNode(coin) {
     if (!coin || !COIN_LABEL[coin.status]) return null;
     var wrap = el("span", { class: "mr-coin" }, el("span", { class: "mr-coin-pill", "data-coin": coin.status, text: COIN_LABEL[coin.status] }));
+    var tokens = list(coin.tokens).filter(function (t) { return t && safeUrl(t.url); }).slice(0, 5);
+    if (coin.pvp === true || (coin.pvp !== false && tokens.length === 2)) wrap.appendChild(el("span", { class: "mr-pvp", title: "Two competing coins for the same meme", text: "PvP" }));
+    tokens.forEach(function (t) {
+      var bits = [str(t.symbol) || "chart"];
+      var mcap = Number(t.mcap);
+      if (mcap > 0) bits.push("$" + shortMoney(mcap));
+      if (str(t.created)) { var d = dayDiff(t.created); if (d !== null && d <= 0) bits.push(d === 0 ? "today" : (-d) + "d old"); }
+      var a = link(bits.join(" · "), t.url);
+      if (a) { a.className = "mr-token"; if (str(t.chain)) a.title = "Open on DexScreener (" + t.chain + ")"; wrap.appendChild(a); }
+    });
+    if (!tokens.length) { var chart = link("chart", coin.url); if (chart) wrap.appendChild(chart); }
     if (str(coin.note)) wrap.appendChild(el("span", { class: "mr-coin-note", text: coin.note }));
-    var chart = link("chart", coin.url);
-    if (chart) wrap.appendChild(chart);
     return wrap;
+  }
+
+  function shortMoney(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+    if (n >= 1e3) return Math.round(n / 1e3) + "k";
+    return String(Math.round(n));
   }
 
   function ageNode(started) {
