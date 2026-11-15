@@ -42,8 +42,8 @@ So the scan is judged on its **early finds**, not on coverage:
   yesterday but already had a coin pumping on it 5 to 6 days ago. We need to
   be faster." So:
   - A meme whose main coin has traded for more than 3 days **and has
-    reached at least $50k market cap** is **late**. A tiny dust coin (under
-    $50k) that nobody traded does not make a meme late. It
+    reached at least $25k market cap** is **late**. A tiny dust coin (under
+    $25k) that nobody traded does not make a meme late. It
     goes in `known`, never `early`, and the summary says how many days late.
     `coincheck.py` prints this for you.
   - The coin market is the fastest sensor there is. A coin that is a few
