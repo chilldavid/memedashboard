@@ -125,6 +125,23 @@ mints + English press arriving the same day) at 8 or higher.
    the meme is only hours old. Coins marked PvP have two competing versions
    of the same idea: link both.
 
+   **Reading X.** X search and timelines need a login, but single public
+   posts can be read. Almost every new coin links the X post that started
+   it, and `runners.txt` already shows that post (and the post it quotes or
+   replies to) under each coin as "source posts on X". Read them: they are
+   usually the meme itself, hours before any article. Example (16 Nov 2026):
+   the $SNUT "Space Squirrel" coin looked storyless until its linked post
+   showed @interstellargw's photo of a missing heat-shield tile on Starship
+   Ship 42, shaped like a squirrel, quoted by @AutismCapital with
+   "...peanut?". The owner had to point this out. Never again.
+   - For any other coin or post: `python3 tools/xpost.py --coin <chain> <address>`
+     or `python3 tools/xpost.py <x.com status link>`.
+   - When a coin links only an X account or community (not a post), or
+     nothing at all, run WebSearch for the name with `site:x.com` and with
+     the words "meme" and "coin" before writing "no story found".
+   - Quote the post's text, author, time and likes in `summary`, and put the
+     post link in `evidence`.
+
    then read the whole file. If a section failed, carry on without it.
    What each section is for, most useful first:
 

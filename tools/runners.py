@@ -28,6 +28,10 @@ import re
 import sys
 import time
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xpost  # noqa: E402  (reads the X post each coin links to)
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -99,6 +103,7 @@ def token_ages(pools: dict[str, dict]) -> None:
         if p["token"]:
             by_chain.setdefault(p["network"], set()).add(p["token"])
     first: dict[str, float] = {}
+    links: dict[str, list[str]] = {}
     for chain, tokens in by_chain.items():
         tokens = sorted(tokens)
         for i in range(0, len(tokens), 30):
@@ -111,8 +116,14 @@ def token_ages(pools: dict[str, dict]) -> None:
                 addr = pair.get("baseToken", {}).get("address", "")
                 if created and addr:
                     first[addr] = min(first.get(addr, created), created)
+                info = pair.get("info") or {}
+                for item in (info.get("socials") or []) + (info.get("websites") or []):
+                    url = item.get("url", "")
+                    if url and url not in links.setdefault(addr, []):
+                        links[addr].append(url)
             time.sleep(0.5)
     for p in pools.values():
+        p["links"] = links.get(p["token"], [])
         created = first.get(p["token"])
         if created:
             p["hours"] = max(p["hours"], (NOW.timestamp() * 1000 - created) / 3_600_000)
@@ -148,6 +159,20 @@ def main() -> None:
             print(f"    {p['name']} on {p['network']} (paired with {p['quote']}): mcap ${p['mcap']:,.0f}, "
                   f"24h volume ${p['volume']:,.0f}, {p['change']:+.0f}% 24h, coin {p['hours']:.0f}h old"
                   f" :: https://dexscreener.com/{p['network']}/{p['address']}")
+        # What the coin's creators say it is about: the X posts they linked.
+        group_links: list[str] = []
+        for p in group:  # rivals and copies often link the source post when the leader does not
+            group_links += [u for u in p.get("links", []) if u not in group_links]
+        posts = [u for u in group_links if xpost.STATUS.search(u)][:2]
+        others = [u for u in group_links if not xpost.STATUS.search(u)][:3]
+        if posts:
+            print("    source posts on X:")
+            for row in xpost.report(posts):
+                print("      " + row)
+        if others:
+            print("    other links: " + " | ".join(others))
+        if not posts and not others:
+            print("    no links attached: search the name on X via WebSearch (site:x.com)")
 
 
 if __name__ == "__main__":
