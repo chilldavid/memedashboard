@@ -73,6 +73,8 @@ def matches(term: str, pair: dict) -> bool:
 def fake(p: dict) -> bool:
     """Pools that show a big market cap but nobody trades, or where the 'liquidity'
     equals the whole market cap, are usually placeholders or scams. Skip them."""
+    if len(p["baseToken"].get("name", "")) > 60:  # keyword-stuffed names match every search
+        return True
     mcap = p.get("marketCap") or p.get("fdv") or 0
     liq = (p.get("liquidity") or {}).get("usd") or 0
     vol = (p.get("volume") or {}).get("h24") or 0
