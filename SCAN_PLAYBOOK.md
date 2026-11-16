@@ -142,6 +142,28 @@ mints + English press arriving the same day) at 8 or higher.
    - Quote the post's text, author, time and likes in `summary`, and put the
      post link in `evidence`.
 
+   **Searching TikTok and X directly (paid, use the budget).** A
+   ScrapeCreators key is saved on the environment, so these work:
+
+   ```bash
+   python3 tools/social.py credits                  # free, run first
+   python3 tools/social.py tiktok "phrase" --day    # TikTok videos from the last 24h
+   python3 tools/social.py tiktok "phrase"          # last 7 days
+   python3 tools/social.py x "phrase"               # X posts, earliest first
+   ```
+
+   **Budget: at most 25 searches per scan** (1 credit each). If `credits`
+   shows under 100, use at most 5, and say in `notes` that credits are low.
+   If it errors, carry on without it. Spend searches in this order:
+   1. Fresh runners with no linked post and no story: X search the coin name.
+   2. Your 3 to 5 strongest early finds: TikTok `--day` to see if many
+      different accounts posted in the last 24 hours (the early pattern).
+   3. Anything from the TikTok trackers you want to size up.
+   X search only covers posts Google has indexed, so it can be a few hours
+   behind, but it finds the first post. Example: for Space Squirrel it found
+   @Blaze_R935's "did Ship 42 run over a space squirrel" from 18 hours before
+   the coin. Put the earliest post in `evidence` and its time in `started`.
+
    then read the whole file. If a section failed, carry on without it.
    What each section is for, most useful first:
 

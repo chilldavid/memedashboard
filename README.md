@@ -23,6 +23,7 @@ internet and in the world that could become a memecoin.
 | `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
 | `tools/runners.py` | The fastest signal: coins under 72 hours old that already trade over $50k a day, grouped by name, with DexScreener links and PvP flags. Each scan works backwards from these to the meme behind them. |
 | `tools/xpost.py` | Reads public X posts without logging in (through X's embed service). Given a coin, it reads the X posts the coin's creators linked, which usually show the meme itself. `runners.py` uses it for every fresh coin. |
+| `tools/social.py` | Searches TikTok (recent videos, plays, how many accounts) and X (earliest posts) through ScrapeCreators. Paid, about 1 credit per search; capped at 25 per scan. The key lives on the cloud environment, not in the code. |
 | `tools/pulse.py` | Collects raw signals into one text digest, earliest sources first: TikTok trends by first-seen date, coin names being minted right now, newly opened prediction markets, new meme templates, Know Your Meme submissions, rising Reddit posts and foreign X trends. Mainstream sources come last and only show what is already late. |
 | `tools/shorts.py` | Stand-in for TikTok. Measures a meme on YouTube, where TikTok memes get reposted: real age, recent uploads, and how many different channels made a version. |
 | `tools/coincheck.py` | Looks up whether a meme already has a coin, and how big and old it is. |
