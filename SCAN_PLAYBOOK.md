@@ -62,6 +62,38 @@ when an AI filter launched); news with an emotional hook (Peanut the
 squirrel); and future catalysts where a dated event has a rumour attached
 (a car unveiling rumoured to fly).
 
+## Track record: calls that worked
+
+Read this before scoring. These are calls the owner confirmed were good, and
+what made them good. Look for the same pattern.
+
+**Lemon Pig (16 Nov 2026). Owner: "Great call, I made a good profit."**
+Listed as an early find in the afternoon scan, the same day the coins appeared.
+What made it work:
+- **A sequel to a proven giant.** Moo Deng's newborn niece, same zoo, same
+  family, same food-pun naming. A new chapter of a meme that already made a
+  huge coin is a strong setup.
+- **Seen through the coin market first.** "lemonpig" was minted 6 times and
+  "moomanao" 4 times within the hour. The repeated-mint signal led to the
+  story, not the other way round.
+- **Caught the moment English-language press arrived.** People/Yahoo wrote
+  it up that morning. A big English outlet picking up a foreign animal story
+  is the start of the wave, not the end of it.
+- **Cute baby animal, not yet shown to the public**, so more content was
+  still to come.
+- **Coins under a day old and tiny** when listed.
+
+Lesson to apply: **the name that spreads is the name that trades.** I flagged
+"Lemon Pig" as a likely mistranslation (in Thai, Moo Manao is the mother's
+name), and that was true, but the coin on the English name still did well
+because English readers saw "Lemon Pig". Report a naming mix-up as a fact,
+but do not mark a coin as "probably on the wrong name" when that name is
+what the big outlets are using. Instead, say which name the English press
+and X are using, and list the official name as a second catalyst.
+
+Score similar setups (a new chapter of a past mega-meme + fresh repeated
+mints + English press arriving the same day) at 8 or higher.
+
 ## Steps
 
 1. **Load tools.** Use ToolSearch with `select:ArtifactData,WebSearch`.
