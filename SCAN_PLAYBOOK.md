@@ -94,6 +94,14 @@ and X are using, and list the official name as a second catalyst.
 Score similar setups (a new chapter of a past mega-meme + fresh repeated
 mints + English press arriving the same day) at 8 or higher.
 
+**What the owner found uninteresting**
+
+- **Big Bear eagles (Shadow, Kaydee and a mystery female), 17 Nov 2026.**
+  Owner: "not so interesting." A slow nature-cam soap opera with an older,
+  non-crypto audience and no coin. Keep stories like this as one compact
+  `known` line at most, unless a coin with real trading appears or the story
+  breaks into mainstream meme culture.
+
 ## Steps
 
 1. **Load tools.** Use ToolSearch with `select:ArtifactData,WebSearch`.
@@ -152,13 +160,22 @@ mints + English press arriving the same day) at 8 or higher.
    python3 tools/social.py x "phrase"               # X posts, earliest first
    ```
 
-   **Budget: at most 25 searches per scan** (1 credit each). If `credits`
-   shows under 100, use at most 5, and say in `notes` that credits are low.
-   If it errors, carry on without it. Spend searches in this order:
-   1. Fresh runners with no linked post and no story: X search the coin name.
-   2. Your 3 to 5 strongest early finds: TikTok `--day` to see if many
-      different accounts posted in the last 24 hours (the early pattern).
-   3. Anything from the TikTok trackers you want to size up.
+   **Budget: at most 60 searches per scan** (1 credit each; the owner
+   bought 25,000 credits on 17 Nov 2026, which lasts about 4 months at this
+   rate). If `credits` shows under 2,000, use at most 15 and say in `notes`
+   that credits are running low. If it errors, carry on without it. Use the
+   budget; finding things early is worth more than saving credits. Spend in
+   this order:
+   1. Every fresh runner with no linked post and no clear story: X search the
+      coin name (and its likely meme phrase).
+   2. Every early find you list: TikTok `--day` to see if many different
+      accounts posted in the last 24 hours (the early pattern), and X search
+      for the earliest post.
+   3. Discovery: TikTok `--day` searches for broad phrases that surface new
+      things, for example "new meme", "zoo baby", "this sound", "ai filter",
+      "brainrot", "viral animal", "trend explained", plus the names of any
+      characters or animals you saw mentioned in passing.
+   4. Anything from the TikTok trackers you want to size up.
    X search only covers posts Google has indexed, so it can be a few hours
    behind, but it finds the first post. Example: for Space Squirrel it found
    @Blaze_R935's "did Ship 42 run over a space squirrel" from 18 hours before
