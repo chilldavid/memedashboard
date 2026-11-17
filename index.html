@@ -80,6 +80,10 @@ body {
 
 /* Briefing */
 .mr-brief { display: flex; flex-direction: column; gap: 10px; }
+.mr-alert { border: 2px solid var(--peak); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+.mr-alert-kicker { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--peak); margin: 0; }
+.mr-alert-title { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.25; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.mr-alert-text { margin: 0; max-width: 65ch; overflow-wrap: anywhere; }
 .mr-brief-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
 .mr-brief-headline { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
 .mr-brief-notes { margin: 0; color: var(--ink-2); max-width: 65ch; }
@@ -189,6 +193,8 @@ body {
 
   <nav class="mr-strip" id="mr-strip" aria-label="Pick a scan"></nav>
 
+  <div id="mr-alerts"></div>
+
   <section class="mr-brief" id="mr-brief" hidden>
     <p class="mr-brief-kicker" id="mr-brief-kicker"></p>
     <h2 class="mr-brief-headline" id="mr-brief-headline"></h2>
@@ -241,6 +247,7 @@ body {
     scans: [],                // newest first
     catalysts: [],
     watch: {},                // slug -> {title, addedAt}
+    alerts: [],               // urgent notices from watchers, newest first
     selectedId: null,         // null follows the newest scan
     tab: "signals",
     cat: "all",
@@ -685,7 +692,28 @@ body {
     main.appendChild(box);
   }
 
+  function renderAlerts() {
+    var box = $("mr-alerts");
+    box.textContent = "";
+    state.alerts.filter(function (a) {
+      var t = Date.parse(str(a.at));
+      return !isNaN(t) && Date.now() - t < 48 * 3600 * 1000;
+    }).slice(0, 3).forEach(function (a) {
+      var card = el("section", { class: "mr-alert", role: "status" },
+        el("p", { class: "mr-alert-kicker", text: "Alert · " + ago(a.at) }),
+        el("h2", { class: "mr-alert-title", text: str(a.title) || "Alert" }));
+      if (str(a.text)) card.appendChild(el("p", { class: "mr-alert-text", text: a.text }));
+      var meta = el("div", { class: "mr-meta" }, coinNode(a.coin));
+      if (meta.childNodes.length) card.appendChild(meta);
+      var links = el("div", { class: "mr-links" });
+      list(a.evidence).slice(0, 5).forEach(function (ev) { var l = ev && link(str(ev.label), ev.url); if (l) links.appendChild(l); });
+      if (links.childNodes.length) card.appendChild(links);
+      box.appendChild(card);
+    });
+  }
+
   function render() {
+    renderAlerts();
     renderHead();
     renderStrip();
     renderBrief();
@@ -753,6 +781,10 @@ body {
       state.catalysts = snap.docs.map(function (d) { var data = d.data() || {}; return Object.assign({ slug: d.id }, data); });
       render();
     }, function () { /* calendar stays empty */ });
+    db.collection("alerts").orderBy("at", "desc").limit(5).onSnapshot(function (snap) {
+      state.alerts = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
+      render();
+    }, function () { /* no alerts */ });
     db.collection("watch").onSnapshot(function (snap) {
       var next = {};
       snap.docs.forEach(function (d) { next[d.id] = d.data() || {}; });
