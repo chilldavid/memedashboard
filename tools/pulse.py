@@ -22,6 +22,7 @@ Only uses the Python standard library, so there is nothing to install.
 from __future__ import annotations
 
 import datetime as dt
+import email.utils
 import html
 import json
 import re
@@ -282,6 +283,33 @@ def markets() -> list[str]:
     return lines or ["(no data)"]
 
 
+def crypto_news() -> list[str]:
+    """Crypto-industry news from the last 24 hours. Big deals, launches and conference
+    announcements (acquisitions, listings, new products) get minted within hours, usually
+    as the mascot or brand of whatever was announced. Example: Solana Foundation took a
+    majority stake in CoinGecko on 17 Nov 2026, and its mascot Gekko was minted the same day."""
+    lines = []
+    cutoff = NOW - dt.timedelta(hours=24)
+    for label, url in (("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
+                       ("The Block", "https://www.theblock.co/rss.xml"),
+                       ("Cointelegraph", "https://cointelegraph.com/rss"),
+                       ("Decrypt", "https://decrypt.co/feed")):
+        try:
+            entries = feed_entries(fetch(url))
+        except Exception as err:
+            lines.append(f"- ({label} failed: {err})")
+            continue
+        for e in entries[:25]:
+            try:
+                when = email.utils.parsedate_to_datetime(e["date"])
+                if when.tzinfo and when < cutoff:
+                    continue
+            except Exception:
+                pass
+            lines.append(f"- [{label}] {e['title']} :: {e['link']}")
+    return lines or ["(no data)"]
+
+
 # ---------------------------------------------------------- LAGGING sources
 
 def mainstream() -> list[str]:
@@ -344,6 +372,7 @@ SECTIONS = {
     "reddit": ("EARLY: REDDIT RISING AND NICHE", reddit),
     "x": ("EARLY: X TRENDS, FRESH AND FOREIGN", x_trends),
     "mints": ("EARLY: COIN NAMES BEING MINTED RIGHT NOW", mints),
+    "crypto": ("EARLY: CRYPTO-INDUSTRY NEWS, LAST 24H (deals and launches get minted)", crypto_news),
     "markets": ("EARLY: NEWLY OPENED PREDICTION MARKETS", markets),
     "mainstream": ("LAGGING: ALREADY MAINSTREAM (only to recognise what is late)", mainstream),
 }

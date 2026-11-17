@@ -94,6 +94,33 @@ and X are using, and list the official name as a second catalyst.
 Score similar setups (a new chapter of a past mega-meme + fresh repeated
 mints + English press arriving the same day) at 8 or higher.
 
+**Gekko (17 Nov 2026). A miss the owner flagged as essential.** The scans
+saw $GEKKO trading but missed the story behind it:
+- **The event:** the Solana Foundation took a majority stake in CoinGecko,
+  announced at the Breakpoint conference that morning (CoinDesk, The Block).
+  @mert framed it as "Solana's answer" to Binance owning CoinMarketCap.
+- **The meme:** CoinGecko's mascot, a gecko called Gekko, minted on Solana
+  within hours. The pitch in the coin's linked X post: "Coin Market Cat ran to
+  MILLIONS on BNB, we need to run the mascot of CoinGecko on SOLANA."
+Lessons, apply every scan:
+1. **Crypto-industry news is a catalyst source.** Acquisitions, partnerships,
+   product launches and conference announcements (Breakpoint, Token2049,
+   ETHDenver, Consensus) get minted the same day. Read the crypto news section
+   of `pulse.txt` and ask for each big item: is there a mascot, a character,
+   a nickname or a slogan? That is the ticker.
+2. **Chain pride.** When a big company or product joins a chain, traders on
+   that chain pump its mascot or brand as the chain's "own" version. Note
+   which chain benefits.
+3. **Cross-chain mirrors.** If a narrative already ran on one chain (Coin
+   Market Cat on BNB for CoinMarketCap/Binance), its mirror on another chain
+   (Gekko on Solana for CoinGecko/Solana) is a strong setup. Say what the
+   precedent coin did.
+4. **Mascots are pre-made memes.** Keep a mental list of company mascots
+   (CoinGecko's Gekko, CoinMarketCap's cat, exchange and wallet mascots). Any
+   news about the company is news about the mascot.
+5. **Conference weeks deserve extra attention.** List upcoming crypto
+   conferences in `catalysts`, because announcements cluster there.
+
 **What the owner found uninteresting**
 
 - **Big Bear eagles (Shadow, Kaydee and a mystery female), 17 Nov 2026.**
@@ -187,6 +214,7 @@ mints + English press arriving the same day) at 8 or higher.
    | Section | How to use it |
    | --- | --- |
    | TikTok by first-seen date | The best early source. Start with entries first seen in the last 7 days. "Character reference" and "Meme" types matter most. Dances and audio trends rarely become coins. |
+   | Crypto-industry news, last 24h | Deals, acquisitions, launches and conference news. Find the mascot, nickname or slogan of each big item and check if it is being minted. See the Gekko lesson. |
    | Coin names being minted | A name minted by several people in the last hour means traders just noticed something. Find out what. If you cannot, list it anyway as an unexplained cluster. |
    | Newly opened prediction markets | People have just started betting on these. Look for rumoured releases and reveals. Pair them with mint names (a rumoured product name often gets minted the same day). |
    | Brand-new meme templates | Formats people started using this week. |
