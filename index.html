@@ -136,6 +136,10 @@ body {
 .mr-text { margin: 0; max-width: 65ch; overflow-wrap: anywhere; }
 .mr-label { font-weight: 600; }
 .mr-sub { margin: 0; max-width: 65ch; font-size: 0.9375rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.mr-story { margin: 0; padding: 0 0 0 4px; list-style: none; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; border-left: 2px solid var(--line); }
+.mr-story li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 10px; padding-left: 10px; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.mr-story-time { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: var(--ink-2); padding-top: 2px; }
+@media (max-width: 520px) { .mr-story li { grid-template-columns: minmax(0, 1fr); } }
 .mr-sub .mr-label { color: var(--ink); }
 .mr-tickers { display: flex; flex-wrap: wrap; gap: 6px; }
 .mr-ticker { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 700; background: var(--surface-2); border-radius: 4px; padding: 2px 7px; }
@@ -525,6 +529,18 @@ body {
   function detailNodes(it) {
     var nodes = [];
     nodes.push(el("p", { class: "mr-text", text: str(it.summary) }));
+    var story = list(it.story).filter(function (st) { return st && str(st.text); });
+    if (story.length) {
+      var ol = el("ol", { class: "mr-story", "aria-label": "The full story" });
+      story.slice(0, 12).forEach(function (st) {
+        var li = el("li", null, el("span", { class: "mr-story-time", text: str(st.time) }), el("span", { text: st.text }));
+        var l = link("source", st.url);
+        if (l) { li.appendChild(document.createTextNode(" ")); li.appendChild(l); }
+        ol.appendChild(li);
+      });
+      nodes.push(el("p", { class: "mr-sub" }, el("span", { class: "mr-label", text: "The full story:" })));
+      nodes.push(ol);
+    }
     nodes.push(sub("Coin angle:", it.why));
     nodes.push(sub("Since last scan:", it.update));
     nodes.push(sub("Risk:", it.risk));

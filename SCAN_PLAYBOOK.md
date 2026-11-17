@@ -129,6 +129,34 @@ Lessons, apply every scan:
   `known` line at most, unless a coin with real trading appears or the story
   breaks into mainstream meme culture.
 
+## Tell the full story (owner, 17 Nov 2026)
+
+"It's just important that when you notice something stand out that you give
+the full story." When an item stands out (score 6 or more, a fresh coin with
+big trading, a PvP, or anything new in the headline), do not stop at "a coin
+appeared" or one line of context. Dig until you can tell the whole chain, and
+write it in the item's `story` field as a timeline:
+
+```json
+"story": [
+  {"time": "17 Nov 10:59 UTC", "text": "What happened, who did it, in one sentence.", "url": "https://source"},
+  {"time": "17 Nov 13:53 UTC", "text": "Next step: who picked it up, what they said.", "url": "https://..."}
+]
+```
+
+The story must answer:
+1. **The trigger:** the original event, post or video, with who, when and
+   where (link it).
+2. **The spread:** who amplified it, with follower or view counts where known.
+3. **The trader pitch:** the exact reason traders give for the coin, quoted
+   from the coin's linked post or X (for example "Coin Market Cat ran to
+   millions on BNB, we need the CoinGecko mascot on Solana").
+4. **The precedent:** an earlier coin this copies or mirrors, and what it did.
+5. **The coins:** when the first one appeared, the main runners (in `coin.tokens`).
+6. **What comes next:** the next dated moment that could move it.
+If a step is unknown, say so in the timeline rather than skipping it. Spend
+X and TikTok searches on standout items before anything else.
+
 ## Steps
 
 1. **Load tools.** Use ToolSearch with `select:ArtifactData,WebSearch`.
