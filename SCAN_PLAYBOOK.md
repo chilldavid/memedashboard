@@ -94,6 +94,18 @@ and X are using, and list the official name as a second catalyst.
 Score similar setups (a new chapter of a past mega-meme + fresh repeated
 mints + English press arriving the same day) at 8 or higher.
 
+**Follow-up: the baby's official name (open).** The zoo posted the sex reveal
+on 19 Nov at 09:20 Bangkok (female), after a teaser the day before. No name
+or naming vote yet. Every scan: read the zoo's latest Facebook posts once
+(`curl -sS -H "x-api-key: proxy-injected"
+"https://api.scrapecreators.com/v1/facebook/profile/posts?url=https://www.facebook.com/kkopenzoo"`,
+1 credit) and look for ชื่อ (name), โหวต (vote) or ตั้งชื่อ (naming). If the
+zoo announces a date, a vote or the name, update the catalyst
+`khao-kheow-baby-hippo-naming` and write an alert in collection `alerts`
+(id `hippo-name-date`, fields `at`, `title`, `text`, `coin`, `evidence`), so
+the owner can plan a live watch. Zoo announcements so far landed in the
+Bangkok morning.
+
 **Gekko (17 Nov 2026). A miss the owner flagged as essential.** The scans
 saw $GEKKO trading but missed the story behind it:
 - **The event:** the Solana Foundation took a majority stake in CoinGecko,
