@@ -141,6 +141,39 @@ Lessons, apply every scan:
   `known` line at most, unless a coin with real trading appears or the story
   breaks into mainstream meme culture.
 
+**Fiona the hippo (19 Nov 2026). The story was right; we dropped it too
+early.** Cincinnati Zoo's famous hippo swallowed a visitor's knit hat
+(~8 Nov). The scans listed it from 17 Nov ("Hippowifhat", score 6), then
+marked it "fading" on 18 Nov 19:00 and left it out of all 19 Nov scans,
+while the story was escalating: colonoscopy, "surgery is not an option"
+(GMA, PBS NewsHour), a vibration-plate treatment. Around 20:30 UTC on 19 Nov
+the zoo announced she had died. The 2024 $FIONA coin revived to about $300k,
+then a fresh pump.fun $FIONA minted at 20:53 UTC took over and reached about
+$900k within an hour, and the revived coin fell back (the owner held it).
+Lessons:
+1. **A famous animal with an open health scare stays on the list until the
+   outcome is known.** Do not mark it fading because coverage dips for a day;
+   every new treatment update is a step toward a big moment. Watch the zoo's
+   own posts each scan.
+2. **A beloved animal's death is the biggest catalyst of all**
+   (Harambe 2016, Peanut the squirrel 2024, Fiona 2026). Do not write in
+   `risk` that a bad outcome "makes coins look bad": say plainly that a death
+   would be a major coin moment. The "skip the grim stuff" rule covers human
+   deaths, not animals.
+3. **Vamp risk.** When the big news lands, a brand-new coin on the clean name
+   often overtakes old or revived coins within an hour. When the main coin is
+   old (revived) or a fresh mint has not appeared yet, say so in `risk`:
+   "a fresh coin may take over when the news breaks."
+
+**Sparrow Systems (19 Nov 2026). Did not catch on; the owner lost money.**
+On Anthropic's IPO day a trader pushed the trivia that Anthropic almost named
+itself "Sparrow Systems" (secondary reporting, one post with ~100 likes).
+Five Sparrow coins appeared on four chains within two hours, then faded.
+Lesson: **trivia pushed by crypto traders, with no picture, character or
+non-crypto audience, is not a meme.** Many mints on many chains at once is a
+warning sign, not proof. Score such items 3 or lower and say "trader-only
+narrative" in `risk`, even when one pool shows big early volume.
+
 ## Tell the full story (owner, 17 Nov 2026)
 
 "It's just important that when you notice something stand out that you give
@@ -452,5 +485,7 @@ Collection `catalysts`, document id = slug.
   chains, one influencer driving the price, trademark owners, real people who
   could be harmed, children.
 - **Skip the grim stuff.** Do not list human deaths, disasters or violence
-  as coin ideas, even though coins for them exist.
+  as coin ideas, even though coins for them exist. A famous animal's illness
+  or death is different: report it plainly and respectfully (see Fiona in
+  the track record).
 - Read-only on the outside world: no posting, no purchases, no sign-ups.
