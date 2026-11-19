@@ -50,7 +50,10 @@ def check_facebook(since: float, seen: set[str]) -> str | None:
         if when < since or url in seen:
             continue
         seen.add(url)
-        if any(w in text for w in POST_WORDS) and "19 พ" not in text[:40]:
+        # Teasers ("tomorrow!", "boy or girl?", "get ready", "guess") are not the reveal.
+        teaser = any(t in text for t in ("พรุ่งนี้", "หรือสาวน้อย", "หรือหนุ่มน้อย", "ทายกัน", "เตรียมเฉลย",
+                                         "เตรียมลุ้น", "จะเป็นหนุ่มน้อย", "จะเป็นสาวน้อย"))
+        if any(w in text for w in POST_WORDS) and not teaser and "19 พ" not in text[:40]:
             stamp = dt.datetime.fromtimestamp(when, BKK).strftime("%H:%M Bangkok")
             return f"REVEAL {stamp} {url} :: {text[:400]}"
     return None
