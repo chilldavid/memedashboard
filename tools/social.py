@@ -53,7 +53,8 @@ def tiktok(query: str, window: str) -> None:
     data = call("/v1/tiktok/search/keyword", query=query, date_posted=window, sort_by="relevance", trim="true")
     videos = []
     for item in data.get("search_item_list") or []:
-        a = item.get("aweme_info") or {}
+        # Older responses wrap each video in "aweme_info"; trimmed ones are flat.
+        a = item.get("aweme_info") or item
         if not a.get("create_time"):
             continue
         author = (a.get("author") or {}).get("unique_id", "?")
