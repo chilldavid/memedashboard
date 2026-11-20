@@ -27,6 +27,8 @@ internet and in the world that could become a memecoin.
 | `tools/pulse.py` | Collects raw signals into one text digest, earliest sources first: TikTok trends by first-seen date, coin names being minted right now, newly opened prediction markets, new meme templates, Know Your Meme submissions, rising Reddit posts and foreign X trends. Mainstream sources come last and only show what is already late. |
 | `tools/shorts.py` | Stand-in for TikTok. Measures a meme on YouTube, where TikTok memes get reposted: real age, recent uploads, and how many different channels made a version. |
 | `tools/coincheck.py` | Looks up whether a meme already has a coin, and how big and old it is. |
+| `tools/name_watch.py` | Live watch for a zoo animal's name reveal: reads the zoo's Facebook and Instagram every minute (taking turns) and new Solana coins, and stops at the first matching post or coin. Used for the Cincinnati giraffe calf on 25 Nov 2026. |
+| `tools/reveal_watch.py` | The same idea for the Khao Kheow baby hippo (19 Nov 2026). |
 
 ## Using the dashboard
 
