@@ -106,6 +106,15 @@ zoo announces a date, a vote or the name, update the catalyst
 the owner can plan a live watch. Zoo announcements so far landed in the
 Bangkok morning.
 
+**Follow-up: the Cincinnati giraffe calf's name (open).** Tessa's daughter,
+born 16 Nov on the zoo's first birth livestream, same zoo as Fiona and Fritz.
+Paid naming contest (ADOPT entries) closes 24 Nov 21:00 Cincinnati time; the
+zoo announces the name on 25 Nov. Every scan: check the catalyst
+`cincinnati-giraffe-calf-naming` and search news for the name. Beta angle to
+watch: a name honouring Fiona would tie the calf to the Fiona story. When the
+name is out, write an alert (id `giraffe-name`) with the name and any coins
+on it, each with a DexScreener link.
+
 **Gekko (17 Nov 2026). A miss the owner flagged as essential.** The scans
 saw $GEKKO trading but missed the story behind it:
 - **The event:** the Solana Foundation took a majority stake in CoinGecko,
@@ -164,6 +173,24 @@ Lessons:
    often overtakes old or revived coins within an hour. When the main coin is
    old (revived) or a fresh mint has not appeared yet, say so in `risk`:
    "a fresh coin may take over when the news breaks."
+
+**Beta angles (owner, 20 Nov 2026).** After Fiona died, her younger brother
+**Fritz** (born 2022, same zoo) became a big angle for a new coin. The owner:
+"Next time a catalyst like this happens, immediately scan for adjacent
+stories or 'beta' angles for coins connected to the main story." So whenever
+a main coin runs hard (a fresh coin over about $300k, or any catalyst that
+lands), list its beta angles in the same scan, each with its own coincheck:
+- **Family:** siblings, parents, babies (Fritz and mother Bibi for Fiona;
+  Moo Deng's brother and niece for Moo Deng).
+- **Same place:** other animals at the same zoo with their own news (the
+  Cincinnati giraffe calf the same week), the keepers, the zoo itself.
+- **The object or cause:** the hat, the visitor, the meme phrase
+  ("Hippowifhat").
+- **What comes next:** memorials, tributes, statues, a namesake baby, a
+  naming contest that could honour the main character.
+- **Precedents:** the earlier coin the story mirrors (Harambe, Peanut).
+Put them in the main item's `story` and as their own `early` items when a
+coin is young or missing. Say which beta has no coin yet: that is the edge.
 
 **Sparrow Systems (19 Nov 2026). Did not catch on; the owner lost money.**
 On Anthropic's IPO day a trader pushed the trivia that Anthropic almost named
