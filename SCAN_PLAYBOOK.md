@@ -35,6 +35,14 @@ So the scan is judged on its **early finds**, not on coverage:
   something because you could not confirm it. Say what you could not confirm.
 - **Absence is a signal.** No Know Your Meme entry, no news article and no
   coin are good signs for an early find. Say so in the summary.
+- **Balance: not only animals (owner, 22 Nov 2026).** Animal calls worked
+  (Lemon Pig, Fiona), but by 20 Nov animals were over half of every scan
+  and a big audio trend slipped through. Animal items may be at most about
+  a third of the `early` items. Every scan must actively look in each of:
+  TikTok sounds and formats (`sounds.txt`), slang words and catchphrases,
+  gaming (Roblox, Fortnite, GTA), music, sports moments, internet
+  characters and AI edit styles, tech and crypto news. If a category has
+  nothing, say so in `notes`.
 - **Big events: skip the obvious, find the small thing inside.** Do not list
   "GTA 6 launches" as a find. Look for the unclaimed side character, animal,
   in-game brand, catchphrase or glitch connected to it.
@@ -46,6 +54,12 @@ So the scan is judged on its **early finds**, not on coverage:
     $25k) that nobody traded does not make a meme late. It
     goes in `known`, never `early`, and the summary says how many days late.
     `coincheck.py` prints this for you.
+  - **Exception: "late" is not "over".** If the trend is still accelerating
+    (TikTok plays and new accounts growing scan over scan) and the main coin
+    is still climbing, say "still running" in the summary and score it on
+    momentum, not age. Huss (22 Nov 2026): the scans called its 6-day-old
+    $Huss "late" at score 4 while it climbed to about $610k (+73% that day)
+    on 41M weekly TikTok plays.
   - The coin market is the fastest sensor there is. A coin that is a few
     hours old and already trading hundreds of thousands of dollars means
     someone has spotted a meme. Work backwards from it (step 3) to the meme,
@@ -192,6 +206,25 @@ lands), list its beta angles in the same scan, each with its own coincheck:
 Put them in the main item's `story` and as their own `early` items when a
 coin is young or missing. Say which beta has no coin yet: that is the edge.
 
+**Huss (22 Nov 2026). Missed: a TikTok audio trend, not an animal.** The
+owner: "we should not put the entire focus on animal coins. We just
+completely missed the 'Huss' coin which was a TikTok trend around an audio."
+- **The story:** "huss" is slang for running and punching (from the
+  'Huss Valley' song). On 16 Nov @Lalosalamx posted that it was becoming the
+  new slang word; $Huss launched that day. On 17 Nov the "HUSS HUSS HUSS"
+  sound appeared ("original sound - harpsspams00") and paired with the
+  Roblox "In this town everybody X except me" format (#inthistown, from
+  15 Nov). By 20 Nov @synelite1's Roblox clips had 11.5M plays; the sound
+  was in 69,000 videos within 5 days. $Huss reached about $610k on 22 Nov.
+- **Why we missed it:** the scans first listed it on 20 Nov 18:46, four
+  days after the coin, already as "known". Three causes: (1) `social.py`
+  TikTok search silently returned nothing for days (fixed 20 Nov);
+  (2) nothing tracked TikTok sounds (now `sounds.py`); (3) animal stories
+  had grown to over half of every scan.
+- **Lessons:** read `sounds.txt` every scan; a repeated word in a fast
+  sound is a ticker; Roblox and gaming formats are a major source; keep the
+  category balance below.
+
 **Sparrow Systems (19 Nov 2026). Did not catch on; the owner lost money.**
 On Anthropic's IPO day a trader pushed the trivia that Anthropic almost named
 itself "Sparrow Systems" (secondary reporting, one post with ~100 likes).
@@ -249,7 +282,15 @@ X and TikTok searches on standout items before anything else.
    ```bash
    python3 tools/runners.py > "$SCRATCH/runners.txt"
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
+   python3 tools/sounds.py > "$SCRATCH/sounds.txt"   # 8 credits
    ```
+
+   **Then read `sounds.txt`.** It lists TikTok sounds under 3 weeks old
+   ranked by how many videos use them per day, and hashtags many accounts
+   share. TikTok trends often travel as an audio, not a name (Huss, 22 Nov
+   2026: 69,000 videos in 5 days). Open every sound above about 2,000
+   videos a day: what is the format, and is there a word, phrase or
+   character everyone repeats? That word is the ticker. Coincheck it.
 
    **Start with `runners.txt`.** It lists coins under 72 hours old that
    already trade over $50k a day, with DexScreener links. For every name on
