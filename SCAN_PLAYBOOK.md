@@ -422,9 +422,37 @@ X and TikTok searches on standout items before anything else.
    everybody has in their calendar. Add new ones, update changed ones (pass
    `if_version`), delete ones more than two days past. One `batch`.
 
-10. **Finish** with a three-line plain-text summary: the best early find, the
-   biggest change since the last scan, and anything that needs a look today.
-   Do not commit, push, open a pull request, or republish the page.
+10. **Phone alert check (owner, 22 Nov 2026).** "It should have notified me
+   on November 17th at least, that's also when the coin was sort of
+   established but still somewhat early at 70k." The scan's final message
+   goes to the owner's phone, so decide whether this scan has an alert.
+   Alert when ANY of these holds for a meme not alerted before (check
+   collection `alerts` for its slug):
+   - **Early coin with a real meme behind it:** the main coin is under 72
+     hours old, between about $30k and $500k market cap, still trading
+     (24h volume over $50k), AND the meme behind it is spreading off-chain
+     (TikTok: 5 or more different accounts in 24h, or a sound over 2,000
+     videos a day; or X posts from several unrelated accounts). Huss on 17
+     Nov ($70k, 1 day old, new slang + a fresh sound) is the model case.
+   - **Fast sound with a repeated word and no coin, or only coins under
+     $30k.**
+   - **A dated catalyst lands** (a reveal, a name, a death, a launch) that
+     the dashboard tracks.
+   - **A starred item (`watch`) changes sharply:** a name settles, a coin
+     triples, or the story jumps to big outlets.
+   For each alert, write one document in collection `alerts` (id = the
+   item's slug; fields `at`, `title`, `text`, `coin` with `tokens`,
+   `evidence`, `story`) so it shows in the dashboard's red banner. At most 3
+   alerts per scan; pick the strongest. Never alert on a "trader-only
+   narrative" (see Sparrow Systems) or on anything already late and fading.
+
+11. **Finish** with plain text. If this scan has alerts, the FIRST line is
+   `ALERT: <title of the strongest>, <main coin $symbol and market cap>,
+   <dexscreener link>` (one line per alert, at most 3). Then the three-line
+   summary: the best early find, the biggest change since the last scan, and
+   anything that needs a look today. If there is no alert, start with
+   `No alert.` Do not commit, push, open a pull request, or republish the
+   page.
 
 ## Scan document
 
