@@ -225,6 +225,33 @@ completely missed the 'Huss' coin which was a TikTok trend around an audio."
   sound is a ticker; Roblox and gaming formats are a major source; keep the
   category balance below.
 
+**Earball (23 Nov 2026). Alerted; not viral enough; the coin rugged; the
+owner lost money.** A picture of a kitten flinging its own ears away. The
+scan alerted at score 7 with $earball at about $78k. The owner: "not viral
+enough... no virality to back it up. Should have known better. IF the coin
+should be called at all it should've happened on Nov 22 when the coin was
+at 7k." What was weak, and visible at the time:
+- **One post carried it.** @yqngire's picture had about 152k likes, but
+  there was almost nothing on TikTok or YouTube, no news and no Know Your
+  Meme page. One viral post is not a spreading meme.
+- **The ticker was a trader's pun.** "Earball" came from a trader pitch
+  ("throwing an airball with his ears"); people sharing the picture called
+  it "when I hear" or "earless cat". The reverse of Lemon Pig: there the
+  name the public used traded; here nobody outside crypto said "earball".
+- **No character, no story, no follow-up content:** a single reaction
+  image with nothing that keeps producing new posts.
+Lessons:
+1. **Weak-virality memes are lottery tickets, not calls.** If listed at
+   all, list them only while the coin is tiny (under about $15k), with
+   score 4 or lower and the words "lottery: thin virality" in `risk`.
+   Once the coin is past about $30k without the meme broadening to more
+   platforms, do not raise the score and never alert.
+2. **Score 6 or more needs proof of breadth:** many independent accounts
+   on at least two platforms (TikTok search with 5+ accounts in 24h, or
+   repeated versions on X, Instagram and YouTube), not one big post.
+3. **Rug risk is higher when virality is thin:** there are no new buyers
+   from outside crypto to hold the price. Say so in `risk`.
+
 **Sparrow Systems (19 Nov 2026). Did not catch on; the owner lost money.**
 On Anthropic's IPO day a trader pushed the trivia that Anthropic almost named
 itself "Sparrow Systems" (secondary reporting, one post with ~100 likes).
@@ -445,6 +472,10 @@ X and TikTok searches on standout items before anything else.
    `evidence`, `story`) so it shows in the dashboard's red banner. At most 3
    alerts per scan; pick the strongest. Never alert on a "trader-only
    narrative" (see Sparrow Systems) or on anything already late and fading.
+   **Virality test before any alert (see Earball):** "spreading" means
+   many independent people on at least two platforms, not one big post.
+   One viral X post, however many likes, is not enough. Also no alert when
+   the ticker is a trader's pun that ordinary people do not use.
 
 11. **Finish** with plain text. If this scan has alerts, the FIRST line is
    `ALERT: <title of the strongest>, <main coin $symbol and market cap>,
