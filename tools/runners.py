@@ -153,6 +153,8 @@ def main() -> None:
         leader = group[0]
         rivals = [x for x in group[1:] if x["mcap"] >= PVP_SHARE * leader["mcap"] and x["mcap"] >= 20_000]
         tag = " [PvP: competing coins]" if rivals else ""
+        if re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f]", leader["name"]):
+            tag += " [ASIAN-SCRIPT NAME: translate it; often a viral story days before the West sees it]"
         youngest = min(x["hours"] for x in group)
         print(f"- {leader['name']}{tag}: youngest coin {youngest:.0f}h old")
         for p in [leader] + rivals[:2]:

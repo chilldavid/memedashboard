@@ -15,10 +15,12 @@ broad searches and ranks the sounds in them:
 It also lists hashtags that several different accounts use in the sample
 (formats like #inthistown).
 
-Costs about 1 ScrapeCreators credit per query (default 8 queries).
+Costs about 1 ScrapeCreators credit per query (default 8 queries, plus 2 per --event:
+"<event> streamer" and "<event> funny" over the past week).
 
 Usage:
     python3 tools/sounds.py
+    python3 tools/sounds.py --event "gta 6"          # also search a big event over the past week
     python3 tools/sounds.py --queries "trend,meme,roblox" --max-age 21
 """
 from __future__ import annotations
@@ -49,8 +51,8 @@ def created(id_str: str | None) -> float | None:
         return None
 
 
-def search(query: str) -> list[dict]:
-    url = SC + "?" + urllib.parse.urlencode({"query": query, "date_posted": "yesterday", "sort_by": "relevance"})
+def search(query: str, window: str = "yesterday") -> list[dict]:
+    url = SC + "?" + urllib.parse.urlencode({"query": query, "date_posted": window, "sort_by": "relevance"})
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", **KEY})
     with urllib.request.urlopen(req, timeout=90) as resp:
         data = json.load(resp)
@@ -62,14 +64,20 @@ def main() -> None:
     ap.add_argument("--queries", help="comma-separated search terms")
     ap.add_argument("--max-age", type=float, default=21, help="only sounds younger than this many days")
     ap.add_argument("--top", type=int, default=15)
+    ap.add_argument("--event", help="comma-separated big events going on now (e.g. \"gta 6,thanksgiving\"); "
+                    "searched over the past week to find the people, characters and clips inside them")
     args = ap.parse_args()
-    queries = [q.strip() for q in args.queries.split(",")] if args.queries else DEFAULT_QUERIES
+    queries = [(q.strip(), "yesterday") for q in args.queries.split(",")] if args.queries else \
+        [(q, "yesterday") for q in DEFAULT_QUERIES]
+    for e in (args.event or "").split(","):
+        if e.strip():
+            queries += [(e.strip() + " streamer", "this-week"), (e.strip() + " funny", "this-week")]
 
     sounds: dict[str, dict] = {}
     tags: dict[str, dict] = collections.defaultdict(lambda: {"accounts": set(), "plays": 0, "example": ""})
-    for q in queries:
+    for q, window in queries:
         try:
-            videos = search(q)
+            videos = search(q, window)
         except Exception as err:
             print(f"(search '{q}' failed: {err})")
             continue
@@ -119,8 +127,10 @@ def main() -> None:
 
     print("\n## Hashtags used by several different accounts in the sample")
     ranked = sorted(tags.items(), key=lambda kv: (len(kv[1]["accounts"]), kv[1]["plays"]), reverse=True)
-    for name, t in [kv for kv in ranked if len(kv[1]["accounts"]) >= 3][:15]:
+    for name, t in [kv for kv in ranked if len(kv[1]["accounts"]) >= 3][:20]:
         print(f"- #{name}: {len(t['accounts'])} accounts, {t['plays']:,} plays :: {t['example']}")
+    print("\nA hashtag that is a PERSON (a streamer, creator or celebrity) or a character, used by many accounts,"
+          " is a lead: who is it, what is the clip, and is there a coin?")
 
 
 if __name__ == "__main__":

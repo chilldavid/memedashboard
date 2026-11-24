@@ -46,6 +46,20 @@ So the scan is judged on its **early finds**, not on coverage:
 - **Big events: skip the obvious, find the small thing inside.** Do not list
   "GTA 6 launches" as a find. Look for the unclaimed side character, animal,
   in-game brand, catchphrase or glitch connected to it.
+  **And the PEOPLE playing it (see Nick Eh 30).** Streamers' and creators'
+  clips from a big game or event are often the biggest memes inside it.
+  Pass every big event happening now to `sounds.py --event` (for example
+  `--event "gta 6"`), which searches "<event> streamer" and "<event> funny"
+  over the past week, and look up every person-name hashtag in its list.
+  Strongest pattern: **persona contrast**, a creator known for one image
+  doing the opposite (the family-friendly streamer being evil).
+- **Asian-script coins are an early sensor (see PanBaoBao).** `runners.txt`
+  flags coins whose symbol is Chinese, Japanese, Korean or Thai. Translate
+  every one and find the story: Chinese and Asian traders often mint a
+  viral local animal or meme days before Western news covers it (Moo Deng,
+  Lemon Pig, PanBaoBao). When coin-checking an Asian story, always also
+  search the native-script name and spacing variants ("Pan Baobao",
+  "Pan Bao Bao", "PanBaoBao", "攀豹豹").
 - **Speed rule (feedback, 15 Nov 2026).** "Frutiger Aero Yams got scanned
   yesterday but already had a coin pumping on it 5 to 6 days ago. We need to
   be faster." So:
@@ -225,6 +239,31 @@ completely missed the 'Huss' coin which was a TikTok trend around an audio."
   sound is a ticker; Roblox and gaming formats are a major source; keep the
   category balance below.
 
+**Nick Eh 30 (24 Nov 2026). Missed completely.** The owner: "I've been
+seeing so many videos of Nick Eh30 being evil on GTA, which contradicts his
+family friendly appearance. I've seen this all across both X and TikTok,
+but you haven't picked that up yet. Coin is at 77k. We should have picked
+this up." The clips took off on 19 Nov (@funniest.gta "He was just trying
+to be family friendly", 5.4M plays) and passed 30M plays within 5 days
+across 28+ accounts (#nickeh30, #nickeh30edit). $NICKEH30 ("Evil Eh 30")
+launched 21 Nov and was about $70k on 24 Nov. The scans covered GTA 6
+every day, but only in-game characters, dogs and brands, never the
+streamers. Lessons: search big events for their streamers and creators
+(`sounds.py --event`); a famous creator acting against their image is a
+top meme pattern; a person-name hashtag with millions of plays from many
+accounts is a lead even when no news covers it.
+
+**PanBaoBao (24 Nov 2026). Listed, but days late.** A chubby 19-year-old
+leopard at Panzhihua Zoo (China), compared to Clawhauser from Zootopia; the
+zoo dropped his diet. A Solana coin with the Chinese ticker $攀豹豹 launched
+on 17 Nov, and the owner saw it going viral from about 21 Nov. The scans
+first listed it on 24 Nov 07:30, from Western news, and missed the 7-day-old
+Solana coin because they only searched "pan baobao" and "fat leopard". The
+owner: "this is so late... It's hard to make profit that late usually."
+Lessons: translate Asian-script coins in `runners.txt` (now flagged); search
+native-script names and spacing variants; when an Asian animal story reaches
+Spanish- and Czech-language news, it is already in its second wave.
+
 **Earball (23 Nov 2026). Alerted; not viral enough; the coin rugged; the
 owner lost money.** A picture of a kitten flinging its own ears away. The
 scan alerted at score 7 with $earball at about $78k. The owner: "not viral
@@ -309,7 +348,7 @@ X and TikTok searches on standout items before anything else.
    ```bash
    python3 tools/runners.py > "$SCRATCH/runners.txt"
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
-   python3 tools/sounds.py > "$SCRATCH/sounds.txt"   # 8 credits
+   python3 tools/sounds.py --event "<big events now>" > "$SCRATCH/sounds.txt"   # 8 + 2 per event
    ```
 
    **Then read `sounds.txt`.** It lists TikTok sounds under 3 weeks old
