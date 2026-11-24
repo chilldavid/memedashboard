@@ -22,6 +22,20 @@ a meme before it was popular. Their feedback on the first scan, 13 Nov 2026:
 They liked the items that were small, had no coin, and were honestly labelled
 as unconfirmed.
 
+## The organic-spread rule (the core signal, owner 24 Nov 2026)
+
+> "It's about finding a trend that has many different users sharing videos
+> that get a lot of engagement across channels. The organic way that lots of
+> people spread content of a topic or trend, that's what makes it good."
+
+The topic type does not matter (animal, streamer, sound, slang, character).
+The spread pattern does: **many different accounts, each getting high
+engagement, on more than one platform, about something new.** One big post
+is never a trend (Earball); trader talk is never a trend (Sparrow Systems).
+Nick Eh 30 and Huss were each carried by 18+ different TikTok accounts with
+over 100k plays within days, and both had nothing older than a week. That
+pattern is what we hunt. `tools/spread.py` measures it every scan.
+
 So the scan is judged on its **early finds**, not on coverage:
 
 - An **early find** is young or still tiny, has no coin above roughly $150k
@@ -39,20 +53,16 @@ So the scan is judged on its **early finds**, not on coverage:
   (Lemon Pig, Fiona), but by 20 Nov animals were over half of every scan
   and a big audio trend slipped through. Animal items may be at most about
   a third of the `early` items. Every scan must actively look in each of:
-  TikTok sounds and formats (`sounds.txt`), slang words and catchphrases,
+  TikTok sounds and formats (`spread.txt`), slang words and catchphrases,
   gaming (Roblox, Fortnite, GTA), music, sports moments, internet
   characters and AI edit styles, tech and crypto news. If a category has
   nothing, say so in `notes`.
 - **Big events: skip the obvious, find the small thing inside.** Do not list
   "GTA 6 launches" as a find. Look for the unclaimed side character, animal,
   in-game brand, catchphrase or glitch connected to it.
-  **And the PEOPLE playing it (see Nick Eh 30).** Streamers' and creators'
-  clips from a big game or event are often the biggest memes inside it.
-  Pass every big event happening now to `sounds.py --event` (for example
-  `--event "gta 6"`), which searches "<event> streamer" and "<event> funny"
-  over the past week, and look up every person-name hashtag in its list.
-  Strongest pattern: **persona contrast**, a creator known for one image
-  doing the opposite (the family-friendly streamer being evil).
+  Do not search by category (most streamer or animal content is not coin
+  worthy); let `spread.py` show which topic inside the event is spreading
+  organically. Pass big events to it with `--also "gta 6"`.
 - **Asian-script coins are an early sensor (see PanBaoBao).** `runners.txt`
   flags coins whose symbol is Chinese, Japanese, Korean or Thai. Translate
   every one and find the story: Chinese and Asian traders often mint a
@@ -235,7 +245,7 @@ completely missed the 'Huss' coin which was a TikTok trend around an audio."
   TikTok search silently returned nothing for days (fixed 20 Nov);
   (2) nothing tracked TikTok sounds (now `sounds.py`); (3) animal stories
   had grown to over half of every scan.
-- **Lessons:** read `sounds.txt` every scan; a repeated word in a fast
+- **Lessons:** read `spread.txt` every scan; a repeated word in a fast
   sound is a ticker; Roblox and gaming formats are a major source; keep the
   category balance below.
 
@@ -249,9 +259,11 @@ across 28+ accounts (#nickeh30, #nickeh30edit). $NICKEH30 ("Evil Eh 30")
 launched 21 Nov and was about $70k on 24 Nov. The scans covered GTA 6
 every day, but only in-game characters, dogs and brands, never the
 streamers. Lessons: search big events for their streamers and creators
-(`sounds.py --event`); a famous creator acting against their image is a
-top meme pattern; a person-name hashtag with millions of plays from many
-accounts is a lead even when no news covers it.
+the problem was not the topic but that nothing measured organic spread.
+`spread.py --topics nickeh30` now shows it plainly: 19 different accounts
+with over 100k plays each, nothing older than 4 days. That is the pattern;
+the owner notes that most streamer content is NOT coin worthy, so do not
+hunt by category.
 
 **PanBaoBao (24 Nov 2026). Listed, but days late.** A chubby 19-year-old
 leopard at Panzhihua Zoo (China), compared to Clawhauser from Zootopia; the
@@ -348,15 +360,27 @@ X and TikTok searches on standout items before anything else.
    ```bash
    python3 tools/runners.py > "$SCRATCH/runners.txt"
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
-   python3 tools/sounds.py --event "<big events now>" > "$SCRATCH/sounds.txt"   # 8 + 2 per event
+   python3 tools/spread.py --also "<big events now>" > "$SCRATCH/spread.txt"   # about 35 credits
    ```
 
-   **Then read `sounds.txt`.** It lists TikTok sounds under 3 weeks old
-   ranked by how many videos use them per day, and hashtags many accounts
-   share. TikTok trends often travel as an audio, not a name (Huss, 22 Nov
-   2026: 69,000 videos in 5 days). Open every sound above about 2,000
-   videos a day: what is the format, and is there a word, phrase or
-   character everyone repeats? That word is the ticker. Coincheck it.
+   **Then read `spread.txt` before anything else.** Step 1 lists topics
+   (hashtags, caption phrases) that several different accounts posted
+   yesterday, plus young TikTok sounds spreading fast. Step 2 measures each
+   topic over the past week: big accounts (different accounts whose video
+   passed 100k plays), fresh posts in the last 72h, X accounts, and the coin.
+   - **NEW + ORGANIC SPREAD** (8+ big accounts, nothing older than 3 weeks)
+     is the strongest signal there is. Find what the topic is, the word or
+     character everyone repeats (that is the ticker), and its coin. If the
+     coin is missing or under about $500k, it is an early find.
+   - **BUILDING** is worth listing and watching. **THIN** is not a trend.
+   - **OLDER TOPIC** is usually a category (#robloxstory); only list it if
+     something specific and new is spreading inside it.
+   - A young sound with thousands of videos a day is a trend's carrier: find
+     the topic it carries (Huss was a sound first), then run
+     `python3 tools/spread.py --topics "that topic"` to measure it.
+   Also measure any lead from elsewhere (runners, pulse, the owner) with
+   `spread.py --topics` before scoring it. Score 6 or more needs BUILDING or
+   better; an alert needs ORGANIC SPREAD or strong BUILDING.
 
    **Start with `runners.txt`.** It lists coins under 72 hours old that
    already trade over $50k a day, with DexScreener links. For every name on
@@ -515,6 +539,8 @@ X and TikTok searches on standout items before anything else.
    many independent people on at least two platforms, not one big post.
    One viral X post, however many likes, is not enough. Also no alert when
    the ticker is a trader's pun that ordinary people do not use.
+   Measure it: `spread.py --topics "<topic>"` must say ORGANIC SPREAD, or
+   BUILDING with 5+ big accounts, and NEW. Put its numbers in the alert.
 
 11. **Finish** with plain text. If this scan has alerts, the FIRST line is
    `ALERT: <title of the strongest>, <main coin $symbol and market cap>,
