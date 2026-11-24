@@ -36,6 +36,32 @@ Nick Eh 30 and Huss were each carried by 18+ different TikTok accounts with
 over 100k plays within days, and both had nothing older than a week. That
 pattern is what we hunt. `tools/spread.py` measures it every scan.
 
+### Two kinds of winners: both rank high
+
+1. **Trends (bottom-up):** Huss, Nick Eh 30, #inthistown. Ordinary accounts
+   spread a format, sound or clip. Test: `spread.py` says NEW and ORGANIC
+   SPREAD or BUILDING.
+2. **Stories (top-down):** Lemon Pig and Fiona, the owner's two best calls.
+   A famous character gets a new emotional chapter and the news carries it.
+   These do NOT show up as organic TikTok spread (Fiona measured only
+   "BUILDING / OLDER TOPIC" on TikTok; Lemon Pig "THIN"), because news
+   outlets and X carry them. Do not judge them with `spread.py`. Use the
+   **story test**; an item that passes 4 of these 5 ranks 7 or higher and
+   may alert:
+   - **Famous character or a direct link to one:** a past mega-meme or
+     viral animal (Moo Deng's family, Fiona, Harambe, Peanut), or someone
+     millions already know.
+   - **A new emotional chapter:** a birth, death, illness, rescue, reveal,
+     betrayal, comeback.
+   - **Big outlets or X pick it up the same day**, in English, and
+     ordinary people (not just crypto traders) react.
+   - **More is still to come:** a dated reveal, a name, an outcome pending,
+     a follow-up (the reason Lemon Pig and Fiona kept running).
+   - **Fresh, repeated mints** under 3 days old, none yet big.
+   Earball and Sparrow Systems fail this test (no famous character, no
+   emotional chapter, only traders talking), and they fail the trend test
+   too. Something that passes neither test never scores above 5.
+
 So the scan is judged on its **early finds**, not on coverage:
 
 - An **early find** is young or still tiny, has no coin above roughly $150k
@@ -378,9 +404,11 @@ X and TikTok searches on standout items before anything else.
    - A young sound with thousands of videos a day is a trend's carrier: find
      the topic it carries (Huss was a sound first), then run
      `python3 tools/spread.py --topics "that topic"` to measure it.
-   Also measure any lead from elsewhere (runners, pulse, the owner) with
-   `spread.py --topics` before scoring it. Score 6 or more needs BUILDING or
-   better; an alert needs ORGANIC SPREAD or strong BUILDING.
+   Also measure any trend-type lead from elsewhere (runners, pulse, the
+   owner) with `spread.py --topics` before scoring it. A **trend** needs
+   BUILDING or better for a score of 6+, and ORGANIC SPREAD or strong
+   BUILDING for an alert. A **story** (see "Two kinds of winners") is
+   judged by the story test instead, not by `spread.py`.
 
    **Start with `runners.txt`.** It lists coins under 72 hours old that
    already trade over $50k a day, with DexScreener links. For every name on
@@ -539,8 +567,10 @@ X and TikTok searches on standout items before anything else.
    many independent people on at least two platforms, not one big post.
    One viral X post, however many likes, is not enough. Also no alert when
    the ticker is a trader's pun that ordinary people do not use.
-   Measure it: `spread.py --topics "<topic>"` must say ORGANIC SPREAD, or
-   BUILDING with 5+ big accounts, and NEW. Put its numbers in the alert.
+   For a **trend**, measure it: `spread.py --topics "<topic>"` must say
+   ORGANIC SPREAD, or BUILDING with 5+ big accounts, and NEW. For a
+   **story**, it must pass 4 of the 5 story-test points. Put the numbers
+   or the points it passes in the alert.
 
 11. **Finish** with plain text. If this scan has alerts, the FIRST line is
    `ALERT: <title of the strongest>, <main coin $symbol and market cap>,
