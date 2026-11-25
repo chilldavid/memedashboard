@@ -169,6 +169,11 @@ zoo announces a date, a vote or the name, update the catalyst
 (id `hippo-name-date`, fields `at`, `title`, `text`, `coin`, `evidence`), so
 the owner can plan a live watch. Zoo announcements so far landed in the
 Bangkok morning.
+Nicknames count as names (lesson from Jao Jiu, 25 Nov): the zoo director
+and Thai press call her เจ้าจิ๋ว ("Jao Jiu", "the tiny one") and the zoo uses
+#เจ้าจิ๋ว. Any NEW zoo post about her (first steps, debut, weight, video) is
+a catalyst by itself: coin-check "jaojiu", "jao jiu", "เจ้าจิ๋ว" and
+"หลานหมูเด้ง" right away, and list it as an item, not just a note.
 
 **Follow-up: the Cincinnati giraffe calf's name (open).** Tessa's daughter,
 born 16 Nov on the zoo's first birth livestream, same zoo as Fiona and Fritz.
@@ -301,6 +306,19 @@ owner: "this is so late... It's hard to make profit that late usually."
 Lessons: translate Asian-script coins in `runners.txt` (now flagged); search
 native-script names and spacing variants; when an Asian animal story reaches
 Spanish- and Czech-language news, it is already in its second wave.
+
+**Jao Jiu (25 Nov 2026). Missed by the morning scan, listed at 13:53.**
+The zoo's X posted the baby hippo's "first steps" at 06:36 UTC, calling her
+by the nickname เจ้าจิ๋ว (Thai press had used it since 20 Nov). Grok spelled
+it "Jao Jiu" under the post at 06:41 UTC and traders minted $JaoJiu within
+the hour; the main one reached about $368k by midday. The morning scan
+(saved 07:00 UTC) READ that same zoo post but filed it as "no name yet" in
+the notes, because it was only watching for an official name or vote.
+Lessons: (1) a nickname the zoo or local press uses IS a name to coin-check;
+(2) any fresh post by a tracked famous animal's zoo is a new chapter, so
+coin-check it in every spelling (native script, romanised, joined) before
+filing it as a note; (3) if a coin is not there yet, re-check at the next
+scan rather than dropping it.
 
 **Earball (23 Nov 2026). Alerted; not viral enough; the coin rugged; the
 owner lost money.** A picture of a kitten flinging its own ears away. The
