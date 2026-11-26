@@ -178,8 +178,16 @@ a catalyst by itself: coin-check "jaojiu", "jao jiu", "เจ้าจิ๋ว"
 **Follow-up: the Cincinnati giraffe calf's name (open).** Tessa's daughter,
 born 16 Nov on the zoo's first birth livestream, same zoo as Fiona and Fritz.
 Paid naming contest (ADOPT entries) closes 24 Nov 21:00 Cincinnati time; the
-zoo announces the name on 25 Nov. Every scan: check the catalyst
-`cincinnati-giraffe-calf-naming` and search news for the name. Beta angle to
+zoo was expected to announce the name on 25 Nov, but a minute-by-minute
+watch of its Facebook and Instagram from 06:00 to 21:00 Cincinnati found no
+post about the calf (the winner is contacted the day after entries close,
+so the reveal is probably after Thanksgiving). Every scan: read the zoo's
+latest Facebook posts once (`curl -sS -H "x-api-key: proxy-injected"
+"https://api.scrapecreators.com/v1/facebook/profile/posts?url=https://www.facebook.com/cincinnatizoo"`,
+1 credit), check the catalyst `cincinnati-giraffe-calf-naming` and search
+news for the name. If the zoo announces a reveal date or time, update the
+catalyst and alert so the owner can ask for a live watch
+(`tools/name_watch.py`). Beta angle to
 watch: a name honouring Fiona would tie the calf to the Fiona story. When the
 name is out, write an alert (id `giraffe-name`) with the name and any coins
 on it, each with a DexScreener link.
