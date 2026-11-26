@@ -96,6 +96,16 @@ So the scan is judged on its **early finds**, not on coverage:
   Lemon Pig, PanBaoBao). When coin-checking an Asian story, always also
   search the native-script name and spacing variants ("Pan Baobao",
   "Pan Bao Bao", "PanBaoBao", "攀豹豹").
+- **BNB Chain is the Chinese meme chain (feedback, 26 Nov 2026).** 牛来 (Niu
+  Lai) was minted on BNB Chain in Aug 2026 from a homemade Chinese animated
+  film that went viral for being bad; it reached tens of millions (the owner
+  saw over $100M) while the scans only looked at Solana and Base. A viral
+  story among Chinese speakers gets its coin on BNB first, with a
+  Chinese-character ticker. `runners.py` now reads BNB Chain trending pools
+  too. For every BNB runner with a Chinese name: translate it, find the story
+  (Douyin, Weibo, Chinese X accounts, Chinese news), and treat it like any
+  other runner. When an Asian story is found on any chain, coin-check BNB as
+  well as Solana.
 - **Speed rule (feedback, 15 Nov 2026).** "Frutiger Aero Yams got scanned
   yesterday but already had a coin pumping on it 5 to 6 days ago. We need to
   be faster." So:

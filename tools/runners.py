@@ -11,7 +11,7 @@ Each line is a lead, not a find. The scan's job is to work out what meme or
 event is behind each name, and whether it is still early.
 
 Usage:
-    python3 tools/runners.py              # Solana and Base, coins under 72h
+    python3 tools/runners.py              # Solana, BNB Chain and Base, coins under 72h
     python3 tools/runners.py --hours 24   # only coins under 24h
 
 Several pools with the same name are grouped. Two or more sizeable pools for
@@ -37,10 +37,12 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 NOW = dt.datetime.now(dt.timezone.utc)
 MIN_VOLUME = 50_000      # 24h trading volume in dollars, to skip dust
 PVP_SHARE = 0.25         # a second coin this big relative to the leader counts as a rival
-STABLE_QUOTES = {"SOL", "USDC", "USDT", "WETH", "ETH", "WSOL"}
+STABLE_QUOTES = {"SOL", "USDC", "USDT", "WETH", "ETH", "WSOL", "WBNB", "BNB", "USD1", "BUSD"}
 
 # (network, durations, pages). GeckoTerminal allows about 30 calls a minute.
-PLAN = [("solana", ("1h", "6h", "24h"), 5), ("base", ("6h", "24h"), 2)]
+# BNB Chain is where Chinese-language memes get minted (Niu Lai 牛来 reached
+# tens of millions there in Aug 2026), so it gets as much depth as we can afford.
+PLAN = [("solana", ("1h", "6h", "24h"), 5), ("bsc", ("1h", "6h", "24h"), 3), ("base", ("6h", "24h"), 2)]
 
 
 def get(url: str) -> dict:
