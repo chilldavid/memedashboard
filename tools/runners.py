@@ -37,6 +37,12 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 NOW = dt.datetime.now(dt.timezone.utc)
 MIN_VOLUME = 50_000      # 24h trading volume in dollars, to skip dust
 PVP_SHARE = 0.25         # a second coin this big relative to the leader counts as a rival
+# Second waves: a coin older than 72h that more than doubles in a day on real
+# volume. Pan Baobao's 9-day-old coin went about 5x on 26-27 Nov 2026 while
+# the scans only looked at coins under 72h.
+REVIVAL_MAX_DAYS = 30
+REVIVAL_MIN_CHANGE = 100   # percent in 24h
+REVIVAL_MIN_VOLUME = 100_000
 STABLE_QUOTES = {"SOL", "USDC", "USDT", "WETH", "ETH", "WSOL", "WBNB", "BNB", "USD1", "BUSD"}
 
 # (network, durations, pages). GeckoTerminal allows about 30 calls a minute.
@@ -80,7 +86,7 @@ def collect(max_hours: float) -> dict[str, dict]:
                     created = dt.datetime.fromisoformat(a["pool_created_at"].replace("Z", "+00:00"))
                     hours = (NOW - created).total_seconds() / 3600
                     volume = num(a.get("volume_usd", {}).get("h24"))
-                    if hours > max_hours or volume < MIN_VOLUME:
+                    if hours > max(max_hours, REVIVAL_MAX_DAYS * 24) or volume < MIN_VOLUME:
                         continue
                     base = pool.get("relationships", {}).get("base_token", {}).get("data", {}).get("id", "")
                     pools[a["address"]] = {
@@ -141,6 +147,8 @@ def main() -> None:
         hours = float(sys.argv[sys.argv.index("--hours") + 1])
     pools = collect(hours)
     token_ages(pools)
+    revivals = {k: p for k, p in pools.items() if hours < p["hours"] <= REVIVAL_MAX_DAYS * 24
+                and p["change"] >= REVIVAL_MIN_CHANGE and p["volume"] >= REVIVAL_MIN_VOLUME}
     pools = {k: p for k, p in pools.items() if p["hours"] <= hours}
     groups: dict[str, list[dict]] = {}
     for p in pools.values():
@@ -177,6 +185,23 @@ def main() -> None:
             print("    other links: " + " | ".join(others))
         if not posts and not others:
             print("    no links attached: search the name on X via WebSearch (site:x.com)")
+
+    print(f"\n## Second waves: coins {hours / 24:.0f} to {REVIVAL_MAX_DAYS} days old that rose over "
+          f"{REVIVAL_MIN_CHANGE}% in 24h with over ${REVIVAL_MIN_VOLUME:,} traded")
+    print("An older coin waking up usually means NEW news on an old story (Pan Baobao, 26 Nov). "
+          "Find what happened today, and check whether the story was listed before.")
+    best: dict[str, dict] = {}
+    for p in revivals.values():
+        k = key(p["name"])
+        if k not in best or p["volume"] > best[k]["volume"]:
+            best[k] = p
+    for p in sorted(best.values(), key=lambda x: x["change"], reverse=True):
+        tag = " [ASIAN-SCRIPT NAME]" if re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f]", p["name"]) else ""
+        print(f"- {p['name']}{tag} on {p['network']}: {p['change']:+.0f}% 24h, mcap ${p['mcap']:,.0f}, "
+              f"24h volume ${p['volume']:,.0f}, coin {p['hours'] / 24:.0f} days old"
+              f" :: https://dexscreener.com/{p['network']}/{p['address']}")
+    if not best:
+        print("(none right now)")
 
 
 if __name__ == "__main__":

@@ -338,6 +338,27 @@ coin-check it in every spelling (native script, romanised, joined) before
 filing it as a note; (3) if a coin is not there yet, re-check at the next
 scan rather than dropping it.
 
+**Kibo and Pan Baobao (27 Nov 2026). Listed without an alert; a second
+wave missed.** The owner: "Kibo should've been on our radar earlier.
+Already quite high now for the current market."
+- Kibo: Adventure World (Japan) announced the world's first artificially
+  bred rockhopper penguin chick at 02:06 UTC (13k likes); Kyodo had it in
+  English at 03:23; traders minted $Kibo (キボウ, "hope", a guessed name)
+  at about 05:00 and it went about 20x in its first hour. The 07:05 scan
+  listed it at score 7 with the coin at about $313k and under 2 hours old,
+  but sent NO alert because the name was a guess and there was no TikTok
+  yet. By 12:53 relaunches reached about $417k. Lesson: same-day news that
+  passes the story test is alert-worthy on its own (step 10). Nothing
+  scheduled could have caught it under $100k: the coin ran in the hour
+  between the news and the 07:46 scan.
+- Pan Baobao: the 9-day-old Solana coin $攀豹豹 went about 5x from 26 Nov
+  15:00 UTC (to about $230k) on fresh coverage of the zoo ending his diet
+  (IBTimes, Spanish and Indian outlets), and the BNB coin moved too. The
+  scans had dropped the story after 24 Nov, and `runners.py` only showed
+  coins under 72h. Lessons: `runners.py` now lists second waves; a listed
+  story stays on the dashboard with an `update` for at least a week while
+  its coin still trades (as with Fiona).
+
 **Earball (23 Nov 2026). Alerted; not viral enough; the coin rugged; the
 owner lost money.** A picture of a kitten flinging its own ears away. The
 scan alerted at score 7 with $earball at about $78k. The owner: "not viral
@@ -424,6 +445,17 @@ X and TikTok searches on standout items before anything else.
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
    python3 tools/spread.py --also "<big events now>" > "$SCRATCH/spread.txt"   # about 35 credits
    ```
+
+   If a `pulse.txt` section comes back empty or failed, rerun just that
+   section once (e.g. `python3 tools/pulse.py mints crypto markets x`); on
+   26-27 Nov the mint, crypto-news, prediction-market and X sections came
+   back empty in the scans although they work when run alone.
+
+   **`runners.txt` ends with "Second waves":** coins 3 to 30 days old that
+   more than doubled in 24h on real volume. Each one means new news on an
+   old story, usually one the dashboard already listed and dropped (Pan
+   Baobao, 26 Nov). Find today's news, list it with an `update`, and check
+   the same story's coins on the other chains (Solana and BNB).
 
    **Then read `spread.txt` before anything else.** Step 1 lists topics
    (hashtags, caption phrases) that several different accounts posted
@@ -594,6 +626,13 @@ X and TikTok searches on standout items before anything else.
      the dashboard tracks.
    - **A starred item (`watch`) changes sharply:** a name settles, a coin
      triples, or the story jumps to big outlets.
+   - **A second wave** (see `runners.txt`) on a story the dashboard listed
+     before, with fresh news behind it and the coin still under about $500k.
+   - **A same-day news story that passes 4 of 5 story points with a coin
+     under 6 hours old and under about $500k** (Kibo, 27 Nov). For these
+     the story test replaces the two-platform virality test: big outlets on
+     the same day ARE the spread. A ticker that is a trader's guess at a
+     name is a caution to write in the alert, not a reason to skip it.
    For each alert, write one document in collection `alerts` (id = the
    item's slug; fields `at`, `title`, `text`, `coin` with `tokens`,
    `evidence`, `story`) so it shows in the dashboard's red banner. At most 3
