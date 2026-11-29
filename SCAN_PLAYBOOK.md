@@ -589,6 +589,31 @@ X and TikTok searches on standout items before anything else.
 
 7. **Check for existing coins.**
 
+   **Coin safety rule (owner, 29 Nov 2026): only SAFE coins may be marked.**
+   "A lot of coins you flag are actual rugs. Mojave was a honeypot that got
+   its liquidity pulled, so did fortnite2 coin. Be stricter with the coins
+   you mark. Either locked liquidity, or launched through one of the major
+   launchpads (pump and stonk on solana, long or pons on robinhood, flap or
+   four on bnb)." `coincheck.py` and `runners.py` run every coin through
+   `tools/safety.py` and print `[SAFE: ...]` or `[UNSAFE: ...]`.
+   - Only SAFE coins go into `coin.tokens`, count for `coin.status`, or
+     appear in an alert. If every coin for a meme is UNSAFE, set
+     `coin.status` to `none` and write in `coin.note`: "only unsafe coins
+     (no approved launchpad or locked liquidity)".
+   - Chains with no approved launchpad (Ethereum, Base, Arc and others) pass
+     only with locked or burned liquidity. The 29 Nov scan listed an
+     Ethereum Fortnite2 at about $487k first; its liquidity fell to about
+     $1.6k.
+   - "pumpswap" on DexScreener does NOT mean pump.fun: anyone can open a
+     PumpSwap pool by hand. The token must have come through the launchpad,
+     and the pool must be the launchpad's own (Mojave's $135k pool was a
+     hand-made token and pool; its liquidity went to $0).
+   - SAFE is not a recommendation: a pump.fun coin can still be dumped by
+     its creator or insiders. It only rules out the pulled-liquidity and
+     honeypot traps.
+   - An UNSAFE coin can still point to a real meme. List the meme if it
+     passes on its own, without the unsafe coin.
+
    ```bash
    python3 tools/coincheck.py "exact meme name" "catchphrase" "likely ticker"
    ```
@@ -633,6 +658,8 @@ X and TikTok searches on standout items before anything else.
      the story test replaces the two-platform virality test: big outlets on
      the same day ARE the spread. A ticker that is a trader's guess at a
      name is a caution to write in the alert, not a reason to skip it.
+   **Every alert's main coin must be SAFE** (step 7). A meme whose coins are
+   all UNSAFE can only alert as "no safe coin yet".
    For each alert, write one document in collection `alerts` (id = the
    item's slug; fields `at`, `title`, `text`, `coin` with `tokens`,
    `evidence`, `story`) so it shows in the dashboard's red banner. At most 3
@@ -728,7 +755,7 @@ Each entry in `items`:
 - `coin.tokens`: **required whenever a coin exists.** The main coin, or the
   two main runners when two coins compete for the same meme (PvP). Each is
   `{"symbol", "chain", "mcap", "created", "url"}` with a DexScreener link.
-  Copy it from `coincheck.py` or `runners.py`. Set `"pvp": true` on `coin`
+  Copy it from `coincheck.py` or `runners.py`, SAFE coins only (step 7). Set `"pvp": true` on `coin`
   when two coins compete. An item about several unrelated coins (such as an
   unexplained mint cluster) may list up to five, with `"pvp": false`. The dashboard shows each as a
   clickable link. Never mention a coin's size, volume or age in `note`,

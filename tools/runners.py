@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xpost  # noqa: E402  (reads the X post each coin links to)
+import safety  # noqa: E402  (launchpad / locked-liquidity / honeypot check)
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -98,6 +99,7 @@ def collect(max_hours: float) -> dict[str, dict]:
                         "hours": hours,
                         "mcap": num(a.get("market_cap_usd")) or num(a.get("fdv_usd")),
                         "volume": volume,
+                        "reserve": num(a.get("reserve_in_usd")),
                         "change": num(a.get("price_change_percentage", {}).get("h24")),
                     }
     return pools
@@ -156,6 +158,8 @@ def main() -> None:
             continue
         groups.setdefault(key(p["name"]), []).append(p)
     ranked = sorted(groups.values(), key=lambda g: max(x["volume"] for x in g), reverse=True)
+    print("Each coin line ends with a safety check. Only SAFE coins (approved launchpad or locked liquidity, "
+          "no honeypot signs) may go into an item's coin.tokens; an UNSAFE coin can still point to a meme.")
     print(f"Fresh runners: {len(ranked)} coin names under {hours:.0f}h old with over ${MIN_VOLUME:,} traded in 24h "
           f"(newest first within each name). Find the meme behind each one.")
     for group in ranked:
@@ -168,9 +172,11 @@ def main() -> None:
         youngest = min(x["hours"] for x in group)
         print(f"- {leader['name']}{tag}: youngest coin {youngest:.0f}h old")
         for p in [leader] + rivals[:2]:
+            _, why = safety.assess(p["network"], p["token"], p["address"], p.get("reserve"), p["mcap"])
             print(f"    {p['name']} on {p['network']} (paired with {p['quote']}): mcap ${p['mcap']:,.0f}, "
                   f"24h volume ${p['volume']:,.0f}, {p['change']:+.0f}% 24h, coin {p['hours']:.0f}h old"
                   f" :: https://dexscreener.com/{p['network']}/{p['address']}")
+            print(f"      [{why}]")
         # What the coin's creators say it is about: the X posts they linked.
         group_links: list[str] = []
         for p in group:  # rivals and copies often link the source post when the leader does not
@@ -196,10 +202,11 @@ def main() -> None:
         if k not in best or p["volume"] > best[k]["volume"]:
             best[k] = p
     for p in sorted(best.values(), key=lambda x: x["change"], reverse=True):
+        p["why"] = safety.assess(p["network"], p["token"], p["address"], p.get("reserve"), p["mcap"])[1]
         tag = " [ASIAN-SCRIPT NAME]" if re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f]", p["name"]) else ""
         print(f"- {p['name']}{tag} on {p['network']}: {p['change']:+.0f}% 24h, mcap ${p['mcap']:,.0f}, "
               f"24h volume ${p['volume']:,.0f}, coin {p['hours'] / 24:.0f} days old"
-              f" :: https://dexscreener.com/{p['network']}/{p['address']}")
+              f" :: https://dexscreener.com/{p['network']}/{p['address']}  [{p['why']}]")
     if not best:
         print("(none right now)")
 

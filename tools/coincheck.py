@@ -15,6 +15,11 @@ largest ones by liquidity. It also prints a one-line verdict:
 Many tokens share a name with something famous and are scams or dead. Treat
 this as "is there a market yet", not as "this is the coin to buy".
 
+Every coin is run through tools/safety.py: only coins launched on an approved
+launchpad (pump.fun, stonk.fun, four.meme, Flap, Long, Pons) or with locked
+liquidity, and with no honeypot signs, count for the verdict and go into
+coin.tokens. The others are listed under "UNSAFE, never list as the coin".
+
 Only uses the Python standard library.
 """
 from __future__ import annotations
@@ -25,6 +30,10 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import safety  # noqa: E402  (launchpad / locked-liquidity / honeypot check)
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 MIN_LIQUIDITY = 5_000  # ignore dust pools below this many dollars
@@ -110,13 +119,23 @@ def check(term: str) -> None:
         if key not in best or liq > ((best[key].get("liquidity") or {}).get("usd") or 0):
             best[key] = p
     ranked = sorted(best.values(), key=lambda p: p.get("marketCap") or p.get("fdv") or 0, reverse=True)
-    exact = [p for p in ranked if matches(term, p) and not fake(p)]
+    candidates = [p for p in ranked if matches(term, p) and not fake(p)][:8]
+    exact, unsafe = [], []
+    for p in candidates:
+        ok, why = safety.assess(p["chainId"], p["baseToken"]["address"], p.get("pairAddress"),
+                                (p.get("liquidity") or {}).get("usd") or 0, p.get("marketCap") or p.get("fdv") or 0)
+        p["_safety"] = why
+        (exact if ok else unsafe).append(p)
     loose = [p for p in ranked if not matches(term, p)]
     top_mcap = (exact[0].get("marketCap") or exact[0].get("fdv") or 0) if exact else 0
     print(f"## {term}")
     print(f"verdict: {verdict(top_mcap)}  ({len(exact)} name-matching tokens with more than ${MIN_LIQUIDITY:,} liquidity)")
     for p in exact[:5]:
-        print(line(p))
+        print(line(p) + "  [" + p["_safety"] + "]")
+    if unsafe:
+        print(f"  UNSAFE, never list as the coin ({len(unsafe)}):")
+        for p in unsafe[:4]:
+            print("  " + line(p) + "  [" + p["_safety"] + "]")
     if exact:
         # Main runner(s): the leader, plus any rival at least a quarter of its size (a PvP).
         lead_mcap = top_mcap or 1

@@ -22,6 +22,7 @@ internet and in the world that could become a memecoin.
 | `index.html` | The dashboard page. Published as a Claude artifact. |
 | `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
 | `tools/runners.py` | The fastest signal: coins under 72 hours old that already trade over $50k a day, grouped by name, with DexScreener links and PvP flags. Each scan works backwards from these to the meme behind them. |
+| `tools/safety.py` | Strict coin check used by `coincheck.py` and `runners.py`: SAFE only if launched on an approved launchpad (pump.fun, stonk.fun, four.meme, Flap, Long, Pons) or with locked liquidity, with no honeypot signs and real liquidity in the launchpad's own pool. |
 | `tools/xpost.py` | Reads public X posts without logging in (through X's embed service). Given a coin, it reads the X posts the coin's creators linked, which usually show the meme itself. `runners.py` uses it for every fresh coin. |
 | `tools/social.py` | Searches TikTok (recent videos, plays, how many accounts) and X (earliest posts) through ScrapeCreators. Paid, about 1 credit per search; capped at 25 per scan. The key lives on the cloud environment, not in the code. |
 | `tools/spread.py` | **The core signal.** Finds topics that many different TikTok accounts are posting about with high engagement (big accounts over 100k plays, fresh posts, X accounts), checks whether the topic is new or an old category, and whether a coin exists. About 35 credits per run. |
