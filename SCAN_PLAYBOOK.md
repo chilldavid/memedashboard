@@ -338,6 +338,29 @@ coin-check it in every spelling (native script, romanised, joined) before
 filing it as a note; (3) if a coin is not there yet, re-check at the next
 scan rather than dropping it.
 
+**CIRG (29 Nov 2026). Missed completely.** The owner: "You didn't call out
+'CIRG' which was a huge topic today, relating to the AI threats to
+cryptography." 21 well-known cryptographers (Dan Boneh, Matthew Green,
+Justin Thaler, ...) launched the "Cryptography Incident Review Group",
+after Scott Aaronson wrote that AI labs were "sitting on one or more
+bombshells" in cryptography. @Joi posted it at 06:45 UTC; the wave came
+11:57-13:23 UTC (@cryptorover, @crypto_banter, @cryptopunk7213,
+@kimmonismus, Polymarket); $CIRG was minted many times from about 12:40.
+The 12:46 UTC scan ran in the middle of that wave and listed nothing:
+the crypto-news feed reads only news sites (no article yet), it was not on
+X's trending list, and nothing looked at crypto Twitter itself.
+Lessons:
+1. `ctnews.py` now reads crypto and AI Twitter's breaking-news accounts
+   every scan (step 3).
+2. Fear stories about crypto itself (AI or quantum breaking encryption,
+   big hacks, exchange failures) are as mintable as hype stories: crypto
+   traders are the audience, so the story spreads where they are.
+3. The name of a NEW organisation, product or AI model, or its acronym, is
+   a ticker, just like a mascot (see Gekko).
+4. Most of the big CIRG coins launched on a Meteora-based launchpad, which
+   is not on the owner's approved list, so they fail the coin safety rule;
+   list the story with only SAFE coins, or "only unsafe coins".
+
 **Kibo and Pan Baobao (27 Nov 2026). Listed without an alert; a second
 wave missed.** The owner: "Kibo should've been on our radar earlier.
 Already quite high now for the current market."
@@ -444,7 +467,18 @@ X and TikTok searches on standout items before anything else.
    python3 tools/runners.py > "$SCRATCH/runners.txt"
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
    python3 tools/spread.py --also "<big events now>" > "$SCRATCH/spread.txt"   # about 35 credits
+   python3 tools/ctnews.py > "$SCRATCH/ctnews.txt"   # about 10 credits
    ```
+
+   **`ctnews.txt` is crypto and AI Twitter in real time** (CIRG, 29 Nov).
+   It reads the latest posts of the loudest breaking-news accounts
+   (@cryptorover, @crypto_banter, @MarioNawfal, @WatcherGuru, Polymarket,
+   WuBlockchain, ...) and lists names, acronyms and phrases that several of
+   them mention. News sites and X's trending list are hours behind these
+   accounts, and traders mint from their posts. For every NEW name it lists
+   (a new group, product, AI model, nickname, slogan): run `coincheck.py` on
+   the name, its acronym and the full name joined up (CIRG,
+   "CryptographyIncidentReviewGroup").
 
    If a `pulse.txt` section comes back empty or failed, rerun just that
    section once (e.g. `python3 tools/pulse.py mints crypto markets x`); on
