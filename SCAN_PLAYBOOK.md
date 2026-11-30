@@ -360,6 +360,12 @@ Lessons:
    3 or lower until a second independent source (a known outlet, an
    official statement, the person's own social accounts, or ordinary
    people posting about it) appears. Check X replies for "fake" or "larp".
+3. Outcome: 22 hours later nothing confirmed it (eight checks: no Shreveport
+   outlet, no wildlife-agency statement, no SAVE THE FROGS! post, no trace
+   of Liz Haney; the "donate" page the pitch cited was an unrelated June
+   listing). The owner judged it a fake story made to sell a coin. The
+   coin fell about 80% in a day, to about $5k. See the fake-news red flags
+   in step 7.
 
 **CIRG (29 Nov 2026). Missed completely.** The owner: "You didn't call out
 'CIRG' which was a huge topic today, relating to the AI threats to
@@ -670,6 +676,31 @@ X and TikTok searches on standout items before anything else.
      honeypot traps.
    - An UNSAFE coin can still point to a real meme. List the meme if it
      passes on its own, without the unsafe coin.
+
+   **Fake news stories are scam infrastructure (owner, 30 Nov 2026).** "People
+   go to great lengths as far as creating fake news stories to make scam
+   coins." A safe launchpad does not make the STORY real. Before any story
+   item scores above 3 or alerts, check it for these red flags:
+   1. The only article is on a small or unknown site: no About or staff
+      page, a byline with no author page or no other trace, a mix of
+      copied stories and press releases.
+   2. It quotes only the person in the story: no named agency, official,
+      document, case number or second witness.
+   3. It went up shortly (hours) before a trader's pitch, and the coin
+      followed within the hour.
+   4. The pitch adds things the article does not say ("a charity is
+      helping", "it's all over the news"), or reaches for a famous
+      precedent ("Peanut 2.0").
+   5. The person cannot be found anywhere else (no social accounts, no
+      business listing, no other coverage), and no ordinary people are
+      posting about it.
+   6. The story is built from meme bait: a famous meme name (Pepe), a pet
+      taken by officials, a hashtag campaign that nobody uses.
+   Two or more red flags: label it "LIKELY FAKE NEWS" in `risk`, score 2 or
+   lower, never alert, and say which flags apply. It only becomes a real
+   story when an independent source confirms it (a known outlet, an
+   official statement, the person's own accounts, or ordinary people
+   posting). Check the replies under the pitch for "fake", "larp" or "AI".
 
    ```bash
    python3 tools/coincheck.py "exact meme name" "catchphrase" "likely ticker"
