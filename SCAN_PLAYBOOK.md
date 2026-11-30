@@ -343,11 +343,23 @@ trader post ("Peanut 2.0 but with a frog named Pepe") said Louisiana
 wildlife officials took 28 frogs from Liz Haney, including her pet Pepe.
 The 12:56 scan scored it 3 as "trader-only, no news article found", but
 NW Louisiana had published it at 01:05 UTC that day ("Seizure of Dozens of
-Frogs From Louisiana Home Sparks Backlash"). Lesson: before calling a
-claim trader-only, search its specifics (the person's name, the town or
-state, the agency) with WebSearch, including local news sites; a small
-local article is enough to make it a real story. The Peanut precedent
-(a pet seized by officials) makes this kind of story strong if it spreads.
+Frogs From Louisiana Home Sparks Backlash"). But on a closer look the
+owner saw X comments calling it fake, and the article could not be
+confirmed: its only source is the woman herself, no agency or official is
+named, the byline has no author page, the site has no About page and runs
+press releases and aggregated stories, it was published about 7 hours
+before the trader's post, and no other outlet, record or social profile
+for "Liz Haney" the frog breeder could be found.
+Lessons:
+1. Before calling a claim trader-only, search its specifics (name, town,
+   agency), including local news sites.
+2. **Possible planted story:** one article on a small or unknown site,
+   quoting only the subject, with no official, no document and no second
+   outlet, published shortly before the coin's pitch, is NOT confirmation.
+   Say "single unverified article, possibly planted" and keep the score at
+   3 or lower until a second independent source (a known outlet, an
+   official statement, the person's own social accounts, or ordinary
+   people posting about it) appears. Check X replies for "fake" or "larp".
 
 **CIRG (29 Nov 2026). Missed completely.** The owner: "You didn't call out
 'CIRG' which was a huge topic today, relating to the AI threats to
