@@ -74,9 +74,15 @@ def matches(term: str, pair: dict) -> bool:
     real name matches count towards the verdict.
     """
     token = pair["baseToken"]
-    hay = re.sub(r"[^a-z0-9]", "", (token.get("name", "") + token.get("symbol", "")).lower())
+    raw = (token.get("name", "") + token.get("symbol", "")).lower()
+    # Chinese, Japanese, Korean and Thai names: match the characters themselves
+    # (before 30 Nov 2026 a name like 哦鲸鲸 never counted as a match).
+    asian = re.findall(r"[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+", term)
+    if asian and not all(a in raw for a in asian):
+        return False
+    hay = re.sub(r"[^a-z0-9]", "", raw)
     words = re.findall(r"[a-z0-9]+", term.lower())
-    return bool(words) and all(w in hay for w in words)
+    return bool(words or asian) and all(w in hay for w in words)
 
 
 def fake(p: dict) -> bool:
