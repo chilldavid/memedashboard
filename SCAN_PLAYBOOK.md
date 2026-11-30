@@ -338,6 +338,17 @@ coin-check it in every spelling (native script, romanised, joined) before
 filing it as a note; (3) if a coin is not there yet, re-check at the next
 scan rather than dropping it.
 
+**Pepe the frog (30 Nov 2026). A real story we called "unconfirmed".** A
+trader post ("Peanut 2.0 but with a frog named Pepe") said Louisiana
+wildlife officials took 28 frogs from Liz Haney, including her pet Pepe.
+The 12:56 scan scored it 3 as "trader-only, no news article found", but
+NW Louisiana had published it at 01:05 UTC that day ("Seizure of Dozens of
+Frogs From Louisiana Home Sparks Backlash"). Lesson: before calling a
+claim trader-only, search its specifics (the person's name, the town or
+state, the agency) with WebSearch, including local news sites; a small
+local article is enough to make it a real story. The Peanut precedent
+(a pet seized by officials) makes this kind of story strong if it spreads.
+
 **CIRG (29 Nov 2026). Missed completely.** The owner: "You didn't call out
 'CIRG' which was a huge topic today, relating to the AI threats to
 cryptography." 21 well-known cryptographers (Dan Boneh, Matthew Green,
