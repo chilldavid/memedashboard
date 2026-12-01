@@ -338,6 +338,41 @@ coin-check it in every spelling (native script, romanised, joined) before
 filing it as a note; (3) if a coin is not there yet, re-check at the next
 scan rather than dropping it.
 
+**Krusty Krypto (1 Dec 2026). Found only after the coin ran.** The owner:
+"another example of something we should have found BEFORE a token took
+off." The Simpsons S38E9 "Jersey Score" aired 30 Nov 01:00 UTC; in it
+Krusty asks "Do you take Krusty Krypto?" A fan transcript was online the
+same day. Nobody in crypto noticed for 28 hours, until trader @ReclateSol
+posted the clip at 04:59 UTC on 1 Dec ("We had South Park mention a meme
+coin, and that sent to millions"); $KRUSTY on pump.fun launched 05:13 and
+reached about $280k within 30 minutes. The three scans on 30 Nov (6, 12
+and 18 hours after it aired) did not look at TV at all; the 1 Dec morning
+scan listed it at score 4 as "trader-only".
+Lessons:
+1. **A big TV show naming a coin is a catalyst class of its own** (South
+   Park, now The Simpsons). The show gives the exact name, and its
+   audience is millions of ordinary people, so it is NOT a trader-only
+   narrative (that rule is for stories only traders care about). Score a
+   coin the show names on screen 6 or higher while its coin is young.
+2. **Check new episodes the day after they air** (see "TV check" below).
+   The transcript was readable for a full day before anyone minted.
+
+**TV check (every first scan after these air; times are UTC):**
+- Monday morning: The Simpsons, Bob's Burgers, Family Guy, American Dad
+  (Fox, Sunday 8:00-9:30 pm Eastern = Monday 01:00-02:30 UTC).
+- Thursday morning: South Park (Comedy Central, Wednesday 10 pm Eastern =
+  Thursday 03:00 UTC) when a season is running.
+- Sunday morning: Saturday Night Live (Saturday 11:30 pm Eastern).
+- Also any big new release that week (Rick and Morty, Futurama, a new
+  season on a streaming service).
+For each show that aired: WebSearch (mode extended) "<show> <newest
+episode title> transcript" and "<show> new episode crypto OR coin OR
+bitcoin OR memecoin"; read the transcript or recap for crypto, coin,
+token, NFT, bitcoin or a made-up money name. Any coin or crypto product a
+character names on screen is an early find: run `coincheck.py` on the
+exact name and its likely ticker. If no SAFE coin exists yet, alert with
+"no coin yet" so the owner sees it before the mint.
+
 **Pepe the frog (30 Nov 2026). A real story we called "unconfirmed".** A
 trader post ("Peanut 2.0 but with a frog named Pepe") said Louisiana
 wildlife officials took 28 frogs from Liz Haney, including her pet Pepe.
