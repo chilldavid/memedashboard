@@ -373,6 +373,29 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**Petryk the rabbit (4 Dec 2026). "No coin" was wrong: the coin used the
+original spelling.** A Ukrainian boy's clip ("Petryku, kapustochka!",
+"Petryk, cabbage!") of his pet rabbit ignoring him went viral again on
+TikTok from mid-November. Both 4 Dec scans listed it at score 4 as
+"no coin yet", because they only coin-checked the English name "patrick
+rabbit". A SAFE pump.fun coin, Petryk The Hare ($BIGP), had existed since
+17 Nov, linked to the boy's real Instagram, and had already run from about
+$15k to $116k (2 Dec) and back to $26k. The owner found it.
+Lessons:
+1. **Coin-check the ORIGINAL name, not only the English one.** Memes from
+   non-English countries keep their own spelling on-chain: the clip's own
+   word (Petryk), its transliterations (Petryk, Petrik, Patryk, Petryku),
+   the English version (Patrick), and the native script (Петрик). Read the
+   names off the video's caption, the creator's handle and fan accounts
+   (here @petrikdaily) before coin-checking.
+2. **Add the animal's or person's type to the name**: "petryk hare",
+   "patrick rabbit", "petryk rabbit". Coin names often say "The Hare",
+   "The Cat", "The Hippo".
+3. **"No coin" is a claim that needs at least 4 spellings behind it.** If
+   fewer were tried, write "no coin found under <names tried>" instead.
+4. Sources disagreed on the boy's nationality (Russian vs Ukrainian). Do
+   not repeat one source's detail as fact; say which source said it.
+
 **Pepe the frog (30 Nov 2026). A real story we called "unconfirmed".** A
 trader post ("Peanut 2.0 but with a frog named Pepe") said Louisiana
 wildlife officials took 28 frogs from Liz Haney, including her pet Pepe.
@@ -741,7 +764,10 @@ X and TikTok searches on standout items before anything else.
    python3 tools/coincheck.py "exact meme name" "catchphrase" "likely ticker"
    ```
 
-   Try two or three spellings per lead. The verdict only counts tokens whose
+   Try at least four spellings per lead, ALWAYS including the original
+   language's spelling, its transliterations and native script, not only the
+   English name (Petryk, 4 Dec: "patrick rabbit" found nothing, "petryk"
+   found the coin). Also try "<name> the <animal>". The verdict only counts tokens whose
    name matches. It also prints a `coin.tokens = [...]` line with the main
    coin, or the two main coins when there is a PvP, and whether the main coin
    is more than 3 days old (late). Copy that line into the item. Look at age and volume too: a pool with a large market cap
