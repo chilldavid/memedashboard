@@ -1,0 +1,57 @@
+# Clavicular coin watch: runs tools/clavwatch.py every 5 minutes on GitHub
+# (the shortest schedule GitHub allows; runs can start a few minutes late)
+# and sends each alert to the owner's phone through the free ntfy app.
+#
+# Setup (once): add a repository secret named NTFY_TOPIC (Settings >
+# Secrets and variables > Actions > New repository secret) holding the
+# private topic name, and subscribe to that same topic in the ntfy app.
+name: Clavicular watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: clavwatch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      # Remember which coins were already reported, so nothing is sent twice.
+      - name: Restore watcher memory
+        uses: actions/cache/restore@v4
+        with:
+          path: clavwatch_state.json
+          key: clavwatch-${{ github.run_id }}
+          restore-keys: clavwatch-
+
+      - name: Check for Clavicular coins
+        run: python3 tools/clavwatch.py --once --state clavwatch_state.json 2>/dev/null | tee events.txt
+
+      - name: Send alerts to phone
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo "NTFY_TOPIC secret not set; skipping alerts"; exit 0; fi
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            url=$(printf '%s' "$line" | grep -o 'https://dexscreener[^ ]*' | head -n1)
+            curl -s -o /dev/null -H "Title: Clavicular watch" -H "Tags: rotating_light" \
+              ${url:+-H "Click: $url"} --data-binary "$line" "https://ntfy.sh/$NTFY_TOPIC" || true
+          done < events.txt
+
+      - name: Save watcher memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: clavwatch_state.json
+          key: clavwatch-${{ github.run_id }}
