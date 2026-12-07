@@ -373,6 +373,28 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**How I See (7 Dec 2026). An X format, missed by all three scans.** The
+owner traded it: "Bad that you missed this one, should've been in the
+morning scan already." "How I see every ___" (a picture captioned with how
+the poster sees a group: marketers, AI CEOs, programming languages) started
+on X on 6 Dec at 22:28 UTC (@irabukht, 551 likes), then @venturetwins (625
+likes) at 02:01. $SEE was minted on pump.fun at 06:54 UTC, graduated at 12:52
+and passed about $45k while the format peaked around 15:00 (@MitcheIl "How
+I see every big AI CEO", 2.8k likes; a programming-language version, 5.2k).
+Why it was missed: X formats never appear on trend lists (those list names
+and hashtags); `ctnews.py` only reads news accounts; most big X timelines
+cannot be read through our API; and the evening scan saw $SEE among the
+runners but did not ask what "How I See" was.
+Lessons:
+1. **X formats are their own category.** A caption template many
+   different accounts copy within hours is the X version of a TikTok sound.
+   Its words are the ticker. `xformats.py` now finds them (step 3); at the
+   morning scan it would have shown "how i see every" from 2 accounts with
+   1,176 likes, which meets the RISING mark.
+2. **A runner named after a phrase is a clue, not noise.** When a fresh
+   SAFE runner's name is an everyday phrase ("How I See", "So did Jesus"),
+   search X for the phrase in quotes before filing it as "trader-only".
+
 **Petryk the rabbit (4 Dec 2026). "No coin" was wrong: the coin used the
 original spelling.** A Ukrainian boy's clip ("Petryku, kapustochka!",
 "Petryk, cabbage!") of his pet rabbit ignoring him went viral again on
@@ -555,7 +577,19 @@ X and TikTok searches on standout items before anything else.
    python3 tools/pulse.py > "$SCRATCH/pulse.txt"
    python3 tools/spread.py --also "<big events now>" > "$SCRATCH/spread.txt"   # about 35 credits
    python3 tools/ctnews.py > "$SCRATCH/ctnews.txt"   # about 10 credits
+   python3 tools/xformats.py > "$SCRATCH/xformats.txt"   # about 30 credits
    ```
+
+   **`xformats.txt` is X's rising meme FORMATS** ("How I see every ___",
+   7 Dec). It searches X for common format openers and lists those that
+   several different accounts posted in the last 18 hours, plus repeated
+   openings it found that are not on its list yet. A line marked RISING
+   (3+ accounts or 500+ likes) is a lead: the format's own words are the
+   ticker ("How I See" became $SEE). Coin-check the opener ("how i see"),
+   the short form ("see", "how i see every") and the joined form
+   ("howisee"), and list it as an item even when there is no coin yet.
+   If you spot a format in X posts that is not in the tool's list, rerun
+   with `--extra "the opener"`.
 
    **`ctnews.txt` is crypto and AI Twitter in real time** (CIRG, 29 Nov).
    It reads the latest posts of the loudest breaking-news accounts
