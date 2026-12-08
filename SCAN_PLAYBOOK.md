@@ -373,27 +373,37 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
-**Washington (8 Dec 2026). A day late again.** The owner: "Once again
-washington is a day late, would have had an entry if you shared it
-yesterday." Creator Emmett Scott (@emmettscottt) told people to comment
-"Washington" under random posts from about 23 Nov (his Instagram reportedly
-gained about 900k followers in 15 days). A 1.27M-play Instagram reel
-joined in on 6 Dec; on 7 Dec TikTok filled with "why is everyone commenting
-Washington" and "stop saying Washington" videos. $Washington (pump.fun,
-SAFE) was minted about 23:00 UTC on 7 Dec and passed $130k by 09:00 on
-8 Dec. The scans on 6 and 7 Dec never mentioned it; the 8 Dec morning scan
-listed it at score 5 with the coin already 7 hours old.
-Why it was missed: the meme lived in COMMENTS, which no tool reads, and
-"Washington" is too common a word to stand out in searches or coin lists.
+**Washington (8 Dec 2026). Months late, not a day.** The owner: "Once
+again washington is a day late, would have had an entry if you shared it
+yesterday", then: "I see memes of washington dating back to august ...
+Even videos of 3-4 days ago of people commenting washington. Very late to
+pick this up." Creator Emmett Scott (@emmettscottt, Spokane) runs an inside
+joke: comment "Washington" under random posts. Washington memes go back to
+about August (Instagram, which our tools cannot read). His TikTok starts
+23 Oct with "WASHINGTON I SUMMON YOU #insidejoke" and posts the bit almost
+daily ("WASHINGTON ASSEMBLE EVERYONE", 12 Nov). Fans were visibly pasting it
+under other posts by 4-5 Dec ("Washington is reaching levels I never
+thought possible", 4 Dec); a 1.27M-play reel joined on 6 Dec; "why is
+everyone commenting Washington" videos filled TikTok on 7 Dec. $Washington
+(pump.fun, SAFE) was minted about 23:00 UTC on 7 Dec and passed $130k by
+09:00 on 8 Dec. The first scan to list it was 8 Dec morning (score 5).
+Why it was missed: the meme lived in COMMENTS, which no tool reads;
+"Washington" is too common a word to stand out; and a slow burn that runs
+for months never looks "new" to tools that hunt for fresh things.
 Lessons:
 1. **Comment memes are their own category** (like "6 7"): one word anyone
    can paste anywhere, so they spread fast and the word is the ticker.
-   `commentmemes.py` (step 3) now finds them through the "why is everyone
-   commenting X" videos; on this week's data it ranks "washington" first
-   (asked by 2 accounts, posted about by 7).
-2. **The day the "why is everyone saying X" videos appear is the entry
-   day.** That is the moment to list it and alert with "no coin yet", not
-   the next morning.
+   `commentmemes.py` (step 3) finds them through the "why is everyone
+   commenting X" videos; on this week's data it ranks "washington" first.
+2. **The entry is BEFORE the "why is everyone saying X" videos.** Those
+   videos mean it is already big. Earlier signs: a creator with a running
+   "#insidejoke" telling fans to comment a word, and fans then pasting it
+   under unrelated big posts. When a scan finds a comment meme, check how
+   old it is (the creator's first post, the earliest fan comments): an old
+   joke that suddenly spreads is a second wave and should be alerted the
+   same day, with "no coin yet" if there is none.
+3. **Old is not the same as late.** A meme that has existed for months but
+   has no coin and is only now spreading is a lead, not a "known" item.
 
 **How I See (7 Dec 2026). An X format, missed by all three scans.** The
 owner traded it: "Bad that you missed this one, should've been in the
