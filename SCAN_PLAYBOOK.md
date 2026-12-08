@@ -373,6 +373,28 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**Washington (8 Dec 2026). A day late again.** The owner: "Once again
+washington is a day late, would have had an entry if you shared it
+yesterday." Creator Emmett Scott (@emmettscottt) told people to comment
+"Washington" under random posts from about 23 Nov (his Instagram reportedly
+gained about 900k followers in 15 days). A 1.27M-play Instagram reel
+joined in on 6 Dec; on 7 Dec TikTok filled with "why is everyone commenting
+Washington" and "stop saying Washington" videos. $Washington (pump.fun,
+SAFE) was minted about 23:00 UTC on 7 Dec and passed $130k by 09:00 on
+8 Dec. The scans on 6 and 7 Dec never mentioned it; the 8 Dec morning scan
+listed it at score 5 with the coin already 7 hours old.
+Why it was missed: the meme lived in COMMENTS, which no tool reads, and
+"Washington" is too common a word to stand out in searches or coin lists.
+Lessons:
+1. **Comment memes are their own category** (like "6 7"): one word anyone
+   can paste anywhere, so they spread fast and the word is the ticker.
+   `commentmemes.py` (step 3) now finds them through the "why is everyone
+   commenting X" videos; on this week's data it ranks "washington" first
+   (asked by 2 accounts, posted about by 7).
+2. **The day the "why is everyone saying X" videos appear is the entry
+   day.** That is the moment to list it and alert with "no coin yet", not
+   the next morning.
+
 **How I See (7 Dec 2026). An X format, missed by all three scans.** The
 owner traded it: "Bad that you missed this one, should've been in the
 morning scan already." "How I see every ___" (a picture captioned with how
@@ -578,7 +600,22 @@ X and TikTok searches on standout items before anything else.
    python3 tools/spread.py --also "<big events now>" > "$SCRATCH/spread.txt"   # about 35 credits
    python3 tools/ctnews.py > "$SCRATCH/ctnews.txt"   # about 10 credits
    python3 tools/xformats.py > "$SCRATCH/xformats.txt"   # about 30 credits
+   python3 tools/commentmemes.py > "$SCRATCH/commentmemes.txt"   # about 40 credits
    ```
+
+   **`commentmemes.txt` is words people paste in COMMENTS** ("Washington",
+   8 Dec). Comment memes are invisible to every other tool: they live under
+   other people's posts. What gives them away is the videos and posts ABOUT
+   them ("why is everyone commenting Washington", "stop saying ..."). The
+   tool finds those, then checks each word with a second TikTok search. A
+   CONFIRMED word (3+ accounts posting about it as a comment joke) is a
+   lead even with modest numbers: list it, coin-check the word, and alert
+   if there is no SAFE coin yet and it passes the story test. Ignore
+   ordinary words that only passed by luck (a place name in news, a
+   language name); the top line's text shows whether it is a joke.
+   Also once per scan, WebSearch (standard) "everyone commenting" OR
+   "comment it everywhere" for the last two days: a creator telling fans to
+   comment one word everywhere (and gaining followers fast) is the start.
 
    **`xformats.txt` is X's rising meme FORMATS** ("How I see every ___",
    7 Dec). It searches X for common format openers and lists those that
