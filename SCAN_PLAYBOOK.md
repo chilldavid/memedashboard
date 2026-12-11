@@ -373,6 +373,35 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**Punch (11 Dec 2026). Sick for two days, never mentioned.** The owner:
+"Punch the monkey passed away and was sick apparently, but you made no
+mention of it. Coin went to 5M just now. Come on." Punch, the Ichikawa City
+Zoo macaque who clung to a stuffed orangutan, was one of 2026's biggest
+animal memes. Timeline (UTC): 2 Dec, limping on his left hind leg; 9 Dec
+about 05:00, the zoo's X says he lost his appetite and was moved to the
+backyard for tests (Japanese news from 05:46: 食欲不振, 検査・投薬); 10 Dec
+about 04:30, suspected balantidiasis (バランチジウム症); 11 Dec 03:10 he died,
+announced around 08:00. $Punch (pump.fun, February, SAFE) sat at about
+$300k on 9 Dec, $570k on 10 Dec, and jumped to about $5.4M at 08:00 on
+11 Dec, within the hour of the death news. English news (Reuters) came at
+about 09:00, after the run. Seven scans (9 Dec midday to 11 Dec morning)
+never mentioned him.
+Why it was missed: the illness was only in Japanese news and the zoo's
+Japanese X; our news tools read English headlines and new memes, not old
+famous animals; and Punch had no open watch doc.
+Lessons:
+1. **Famous animals need a standing watch.** Any animal that has had a big
+   coin is a dormant catalyst: sickness, death, a move, a birthday or a
+   baby wakes the old coin (a second wave) and spawns new ones ("Remember
+   Punch", "Justice for Punch"). `animalwatch.py` (step 3) now reads their
+   own-language news every scan.
+2. **"Sick" is the entry, not "died".** Punch's coin went from $300k to
+   $570k during the illness and then 10x on the death. Alert the same scan
+   a famous animal is reported sick, with the coin's current price, and
+   keep the item open (watch doc) until the animal recovers.
+3. **Read the zoo in its own language.** For every famous animal, the
+   zoo's own X/Facebook and native news are hours ahead of English news.
+
 **Washington (8 Dec 2026). Months late, not a day.** The owner: "Once
 again washington is a day late, would have had an entry if you shared it
 yesterday", then: "I see memes of washington dating back to august ...
@@ -611,7 +640,20 @@ X and TikTok searches on standout items before anything else.
    python3 tools/ctnews.py > "$SCRATCH/ctnews.txt"   # about 10 credits
    python3 tools/xformats.py > "$SCRATCH/xformats.txt"   # about 30 credits
    python3 tools/commentmemes.py > "$SCRATCH/commentmemes.txt"   # about 40 credits
+   python3 tools/animalwatch.py > "$SCRATCH/animalwatch.txt"   # free
    ```
+
+   **`animalwatch.txt` is news about FAMOUS animals in their own language**
+   (Punch, 11 Dec). It searches Japanese, Thai, Chinese, Korean and English
+   news for every animal on its list and flags health and life events
+   (sick, loss of appetite, hospital, surgery, died, missing, moved, baby,
+   birthday). **A famous animal getting sick is an alert on its own, the
+   same scan:** list it (score 6+), coin-check every spelling (native
+   script, romanised, English nickname), name its biggest SAFE coin, and
+   say plainly "sick, condition unknown". Do not wait for English news: for
+   Punch it came after the coin had already run. Keep the list growing:
+   when an animal gets a coin over $1M or a scan item scored 6+, add it to
+   `ANIMALS` in the tool (or pass `--add "Name|native search|lang"`).
 
    **`commentmemes.txt` is words people paste in COMMENTS** ("Washington",
    8 Dec). Comment memes are invisible to every other tool: they live under
