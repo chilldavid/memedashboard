@@ -136,45 +136,6 @@ when an AI filter launched); news with an emotional hook (Peanut the
 squirrel); and future catalysts where a dated event has a rumour attached
 (a car unveiling rumoured to fly).
 
-## Yearly calendar (owner, 17 Dec 2026)
-
-The owner: "The CCTV Gala mascot should have been noted as an upcoming
-catalyst to scan & watch out for, now we're late." China Media Group reveals
-the Spring Festival Gala mascots every December (2026 horses: 18 Dec 2025;
-2027 sheep: 17 Dec 2026, about 10:00 UTC). This year a trader even guessed
-the name "绵绵" on X at 04:07 UTC, six hours early. The BNB coin $善绵绵 went
-from $45k to $517k in 23 minutes after the reveal; our first listing (13:00
-scan) was at $0.9M.
-
-**Rule: events that come back every year go in the catalyst calendar at
-least 30 days ahead**, with the likely names already coin-checked, so the
-scan before the reveal says "reveal expected today/this week" and the alert
-can fire within minutes. Every scan: look at the next 45 days below and
-create a catalyst for anything not yet in `catalysts`. For a reveal:
-coin-check the candidate words beforehand (the zodiac animal, its cute
-doubled form like 绵绵, last year's naming pattern) and watch X for traders'
-guesses; pre-mints under a guessed name are the earliest signal.
-
-Every year (dates move a little; check the exact day each year):
-- **Mid-December**: CCTV Spring Festival Gala mascot reveal (China Media
-  Group, Weibo and CCTV News, usually around midday Beijing). BNB first.
-  Also Time Person of the Year, Pantone Colour of the Year, Spotify
-  Wrapped, Japan's Kanji of the Year (12 Dec), The Game Awards.
-- **Early January**: China Post zodiac stamps (5 Jan), CES (new gadgets and
-  robots), Gala rehearsal leaks (three rehearsals in January; robots and
-  performers leak on Weibo and Douyin).
-- **Early February**: Groundhog Day (2 Feb, Punxsutawney Phil). Chinese New
-  Year's Eve Gala broadcast (20:00 Beijing = 12:00 UTC) and the zodiac
-  animal's year; the Chinese New Year film season opens on New Year's Day
-  (Ne Zha 2 precedent). Super Bowl (ads teased from late January).
-- **March**: the Oscars. **April**: April Fools' Day (fake product
-  launches by big brands). **May**: the Met Gala.
-- **Summer**: zoo baby seasons and naming votes; Olympics or World Cup
-  mascots when there is one (mascot reveals are coin catalysts like the
-  Gala's).
-- **November**: Word of the Year (Oxford, Merriam-Webster, Collins),
-  Singles' Day (11 Nov, China).
-
 ## Track record: calls that worked
 
 Read this before scoring. These are calls the owner confirmed were good, and
@@ -444,6 +405,32 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**CCTV Gala mascot (17 Dec 2026). Late by hours, though the talk was
+there for days.** The owner: "The CCTV Gala mascot should have been noted
+as an upcoming catalyst to scan & watch out for, now we're late", and:
+"Don't make a yearly calendar. You can't possibly add everything. You just
+need to be able to pick up on discourse beforehand. Surely someone
+somewhere mentioned an upcoming gala event that will have a mascot, that
+should have been picked up 1-2 days before." China Media Group revealed the
+2027 Spring Festival Gala mascots (美绵绵, 祥绵绵, 善绵绵; 善绵绵 is Pop Mart's
+Star People toy) at about 10:00 UTC on 17 Dec. $善绵绵 (Flap, SAFE) went
+from $45k to $517k in 23 minutes; our 13:00 scan listed it at $0.9M.
+The talk beforehand, all on Chinese crypto X: pre-launch "Gala mascot"
+coins pushed from 13 Dec (羊墩墩), name guesses on 15 Dec, a trader guessing
+"绵绵" at 04:07 UTC on 17 Dec, and at least 8 accounts posting about "the
+hot expectation of the Year of the Goat Gala mascot" from 09:28 UTC.
+Google News had nothing until the reveal itself.
+Lessons:
+1. **Look for what people EXPECT, not only what already happened.**
+   `upcoming.py` (step 3) reads that anticipation talk every scan. No
+   yearly calendar: pick it up from the discourse.
+2. **Chinese crypto X is early on Chinese events.** Search it in Chinese;
+   its big accounts cannot be read through our API, but searches for its
+   stock phrases (新热点, 中文 Meme 项目) return fresh posts.
+3. **A reveal is a timed catalyst.** Once something is expected, add a
+   catalyst with the expected time and coin-check the likely names before
+   it lands, so the alert can fire within minutes.
+
 **Punch (11 Dec 2026). Sick for two days, never mentioned.** The owner:
 "Punch the monkey passed away and was sick apparently, but you made no
 mention of it. Coin went to 5M just now. Come on." Punch, the Ichikawa City
@@ -712,7 +699,21 @@ X and TikTok searches on standout items before anything else.
    python3 tools/xformats.py > "$SCRATCH/xformats.txt"   # about 30 credits
    python3 tools/commentmemes.py > "$SCRATCH/commentmemes.txt"   # about 40 credits
    python3 tools/animalwatch.py > "$SCRATCH/animalwatch.txt"   # free
+   python3 tools/upcoming.py > "$SCRATCH/upcoming.txt"   # about 25 credits
    ```
+
+   **`upcoming.txt` is talk about things that are ABOUT to happen** (CCTV
+   Gala mascot, 17 Dec). It searches X in Chinese, English, Japanese and
+   Korean for anticipation words (mascot, reveal, tomorrow, countdown,
+   即将, 官宣, 揭晓, 预告, 発表, 공개) and for what Chinese crypto X calls the
+   "new hot topic" (新热点, 中文 Meme 项目). It lists names and hashtags that
+   several accounts attach to it. When people expect a reveal, a mascot, a
+   name or a launch that ordinary people will care about: find out what
+   and when, coin-check the likely names now, add a catalyst with the
+   date, and check it again on the day. Ignore routine product teasers.
+   Pre-launch "official mascot" coins pushed by many accounts at once are
+   usually paid promotion and risky in themselves, but they tell you the
+   event is coming.
 
    **`animalwatch.txt` is news about FAMOUS animals in their own language**
    (Punch, 11 Dec). It searches Japanese, Thai, Chinese, Korean and English
