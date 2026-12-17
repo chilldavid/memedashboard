@@ -141,6 +141,43 @@ squirrel); and future catalysts where a dated event has a rumour attached
 Read this before scoring. These are calls the owner confirmed were good, and
 what made them good. Look for the same pattern.
 
+**Pablo / Pablito (17 Dec 2026). Owner: "Pablo was a good call, note
+that. Although we could have been far earlier on this."** Listed at 06:56
+UTC on 17 Dec (score 7, "the Mexican Punch"): a premature baby spider
+monkey (420 g, born 18 Nov) at Irapuato Zoo, Mexico, who clings to a plush
+toy all day, billed by Mexican media as Punch's successor days after Punch
+died. $Pablo (pump.fun, SAFE) was about $37k at the scan and passed $80k
+that afternoon.
+What made it work:
+- **A sequel to a proven giant, right after its ending.** Same picture as
+  Punch (baby monkey + plush), and the death had just made Punch's coin a
+  $5M story. "The new X" after X dies is the strongest sequel setup.
+- **Press in another language first.** Infobae, El Universal, TV Azteca and
+  UnoTV, all Spanish; no English outlet yet when we listed it.
+- **TikTok spread from many accounts** (27 accounts, 1.73M plays in 24h).
+How we could have been far earlier: the first "¿El Punch mexicano? Nace
+Pablo" article was on 12 Dec at 07:18 UTC, one day after Punch died, and
+$Pablo already existed (pool from 05:42 UTC that day). Fifteen scans (12 Dec
+morning to 16 Dec evening) never mentioned it. The coin sat at about $2k-4k
+from 13 to 16 Dec, then jumped to a $146k high around 00:00 UTC on 17 Dec.
+Entry on 12-16 Dec would have been 10x cheaper than at our first listing.
+Lessons:
+1. **When a famous animal dies, hunt for its successor for weeks.**
+   `animalwatch.py` now searches "the new <name>", "<name> mexicano",
+   "sucesor de <name>", "next <name>" in Spanish, English and Portuguese for
+   every famous animal (Punch, Moo Deng, Pesto, Fiona, Peanut). A new
+   animal billed as the next one: find its name, coin-check it (its name,
+   the diminutive: Pablo/Pablito, and "<country> <famous name>"), and score
+   7+ while its coins are tiny.
+2. **A dead coin on a live story is not dead.** $Pablo at $3k while Mexican
+   news kept writing about Pablito was the cheapest entry. Judge a coin by
+   whether its story is still growing, not by its last-day volume.
+3. **Spanish-language news is its own early market** (Mexico, Latin
+   America), like Thai, Chinese and Japanese before it.
+4. **Watch for more than one successor.** A second "Punch mexicano" (Yuji)
+   appeared on 14 Dec; when several animals are billed as the next one, the
+   one with the most TikTok spread and national-TV coverage wins.
+
 **Lemon Pig (16 Nov 2026). Owner: "Great call, I made a good profit."**
 Listed as an early find in the afternoon scan, the same day the coins appeared.
 What made it work:
@@ -654,6 +691,9 @@ X and TikTok searches on standout items before anything else.
    Punch it came after the coin had already run. Keep the list growing:
    when an animal gets a coin over $1M or a scan item scored 6+, add it to
    `ANIMALS` in the tool (or pass `--add "Name|native search|lang"`).
+   Its last section, **Successors**, lists animals billed as "the new
+   Punch" (Pablito, 12 Dec) in Spanish, English and Portuguese: treat each
+   as a sequel lead (see the Pablo entry in the track record).
 
    **`commentmemes.txt` is words people paste in COMMENTS** ("Washington",
    8 Dec). Comment memes are invisible to every other tool: they live under

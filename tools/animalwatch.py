@@ -37,6 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 # every animal that ever had a coin over $1M or a scan item scored 6+.
 ANIMALS = [
     ("Punch (Ichikawa macaque)", "パンチくん 市川市動植物園", "ja"),
+    ("Pablito (Irapuato spider monkey)", "Pablito mono araña", "es"),
     ("Moo Deng (pygmy hippo)", "หมูเด้ง", "th"),
     ("Jao Jiu (Moo Deng's niece)", "เจ้าจิ๋ว ฮิปโป", "th"),
     ("Suzy / Moo Cha Su (hippo)", "หมูชาซู", "th"),
@@ -61,7 +62,18 @@ EVENT = re.compile(
     r"生病|治疗|去世|死亡|离世|失踪|出生|宝宝|"
     r"아프|치료|사망|죽|출산|아기",
     re.I)
-REGION = {"ja": ("ja", "JP"), "th": ("th", "TH"), "zh": ("zh-CN", "CN"), "ko": ("ko", "KR"), "en": ("en-US", "US")}
+REGION = {"ja": ("ja", "JP"), "th": ("th", "TH"), "zh": ("zh-CN", "CN"), "ko": ("ko", "KR"), "en": ("en-US", "US"), "es": ("es-419", "MX"),
+          "pt": ("pt-BR", "BR")}
+# After a famous animal dies or fades, the internet looks for "the next one"
+# (Pablito, "el Punch mexicano", 12 Dec 2026, one day after Punch died). Search
+# for successors of every animal here in several languages; a new animal
+# called "the new <name>" is a sequel to a proven giant.
+SUCCESSOR_OF = ["Punch", "Moo Deng", "Pesto", "Fiona", "Peanut"]
+SUCCESSOR_QUERIES = [
+    ('"nuevo {n}" OR "{n} mexicano" OR "sucesor de {n}"', "es"),
+    ('"new {n}" OR "next {n}" OR "{n} 2.0" OR "successor to {n}"', "en"),
+    ('"novo {n}" OR "{n} brasileiro"', "pt"),
+]
 NOW = dt.datetime.now(dt.timezone.utc)
 
 
@@ -134,6 +146,31 @@ def main() -> None:
         else:
             quiet.append(f"{name} ({total})")
     print("\nNo event headlines: " + (", ".join(quiet) if quiet else "none"))
+
+    # Successors: a new animal billed as "the new Punch" is the next lead.
+    sjobs = [(n, q.format(n=n), lang) for n in SUCCESSOR_OF for q, lang in SUCCESSOR_QUERIES]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        sres = list(pool.map(lambda j: (j[0], news(j[1], j[2], args.hours * 2)), sjobs))
+    print("\n## Successors ('the new Punch', 'el Punch mexicano', ...), last "
+          f"{args.hours * 2:.0f}h. A new animal billed as the next famous one is a sequel to a proven giant "
+          "(Pablito, 12 Dec): find its name, coin-check it, score 7+ while coins are tiny.")
+    shown, seen = 0, set()
+    for n, items in sres:
+        for when, title, link in sorted(items, reverse=True):
+            low = title.lower()
+            if n.lower() not in low or not re.search(r"nuevo|new|next|mexican|sucesor|successor|novo|2\.0|reborn|otro|another", low):
+                continue
+            key = re.sub(r"\W", "", title)[:40]
+            if key in seen:
+                continue
+            seen.add(key)
+            age = (NOW - when).total_seconds() / 3600
+            print(f"- [{n}] {age:.0f}h ago: {' '.join(title.split())[:150]} :: {link[:120]}")
+            shown += 1
+            if shown >= 12:
+                break
+    if not shown:
+        print("(none)")
 
 
 if __name__ == "__main__":
