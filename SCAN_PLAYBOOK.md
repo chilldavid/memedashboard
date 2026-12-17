@@ -136,6 +136,45 @@ when an AI filter launched); news with an emotional hook (Peanut the
 squirrel); and future catalysts where a dated event has a rumour attached
 (a car unveiling rumoured to fly).
 
+## Yearly calendar (owner, 17 Dec 2026)
+
+The owner: "The CCTV Gala mascot should have been noted as an upcoming
+catalyst to scan & watch out for, now we're late." China Media Group reveals
+the Spring Festival Gala mascots every December (2026 horses: 18 Dec 2025;
+2027 sheep: 17 Dec 2026, about 10:00 UTC). This year a trader even guessed
+the name "绵绵" on X at 04:07 UTC, six hours early. The BNB coin $善绵绵 went
+from $45k to $517k in 23 minutes after the reveal; our first listing (13:00
+scan) was at $0.9M.
+
+**Rule: events that come back every year go in the catalyst calendar at
+least 30 days ahead**, with the likely names already coin-checked, so the
+scan before the reveal says "reveal expected today/this week" and the alert
+can fire within minutes. Every scan: look at the next 45 days below and
+create a catalyst for anything not yet in `catalysts`. For a reveal:
+coin-check the candidate words beforehand (the zodiac animal, its cute
+doubled form like 绵绵, last year's naming pattern) and watch X for traders'
+guesses; pre-mints under a guessed name are the earliest signal.
+
+Every year (dates move a little; check the exact day each year):
+- **Mid-December**: CCTV Spring Festival Gala mascot reveal (China Media
+  Group, Weibo and CCTV News, usually around midday Beijing). BNB first.
+  Also Time Person of the Year, Pantone Colour of the Year, Spotify
+  Wrapped, Japan's Kanji of the Year (12 Dec), The Game Awards.
+- **Early January**: China Post zodiac stamps (5 Jan), CES (new gadgets and
+  robots), Gala rehearsal leaks (three rehearsals in January; robots and
+  performers leak on Weibo and Douyin).
+- **Early February**: Groundhog Day (2 Feb, Punxsutawney Phil). Chinese New
+  Year's Eve Gala broadcast (20:00 Beijing = 12:00 UTC) and the zodiac
+  animal's year; the Chinese New Year film season opens on New Year's Day
+  (Ne Zha 2 precedent). Super Bowl (ads teased from late January).
+- **March**: the Oscars. **April**: April Fools' Day (fake product
+  launches by big brands). **May**: the Met Gala.
+- **Summer**: zoo baby seasons and naming votes; Olympics or World Cup
+  mascots when there is one (mascot reveals are coin catalysts like the
+  Gala's).
+- **November**: Word of the Year (Oxford, Merriam-Webster, Collins),
+  Singles' Day (11 Nov, China).
+
 ## Track record: calls that worked
 
 Read this before scoring. These are calls the owner confirmed were good, and
@@ -161,22 +200,17 @@ $Pablo already existed (pool from 05:42 UTC that day). Fifteen scans (12 Dec
 morning to 16 Dec evening) never mentioned it. The coin sat at about $2k-4k
 from 13 to 16 Dec, then jumped to a $146k high around 00:00 UTC on 17 Dec.
 Entry on 12-16 Dec would have been 10x cheaper than at our first listing.
+Owner: "No need for a dedicated successor search, just should have found
+the story earlier in general."
 Lessons:
-1. **When a famous animal dies, hunt for its successor for weeks.**
-   `animalwatch.py` now searches "the new <name>", "<name> mexicano",
-   "sucesor de <name>", "next <name>" in Spanish, English and Portuguese for
-   every famous animal (Punch, Moo Deng, Pesto, Fiona, Peanut). A new
-   animal billed as the next one: find its name, coin-check it (its name,
-   the diminutive: Pablo/Pablito, and "<country> <famous name>"), and score
-   7+ while its coins are tiny.
+1. **Find the story when it is first in the news, in any language.** The
+   first article was in Mexican news on 12 Dec; a general read of the day's
+   animal and viral news in Spanish (and Thai, Chinese, Japanese) would have
+   caught it. `animalwatch.py` now also reads Spanish-language news, and
+   Pablito is on its list.
 2. **A dead coin on a live story is not dead.** $Pablo at $3k while Mexican
    news kept writing about Pablito was the cheapest entry. Judge a coin by
    whether its story is still growing, not by its last-day volume.
-3. **Spanish-language news is its own early market** (Mexico, Latin
-   America), like Thai, Chinese and Japanese before it.
-4. **Watch for more than one successor.** A second "Punch mexicano" (Yuji)
-   appeared on 14 Dec; when several animals are billed as the next one, the
-   one with the most TikTok spread and national-TV coverage wins.
 
 **Lemon Pig (16 Nov 2026). Owner: "Great call, I made a good profit."**
 Listed as an early find in the afternoon scan, the same day the coins appeared.
@@ -691,9 +725,8 @@ X and TikTok searches on standout items before anything else.
    Punch it came after the coin had already run. Keep the list growing:
    when an animal gets a coin over $1M or a scan item scored 6+, add it to
    `ANIMALS` in the tool (or pass `--add "Name|native search|lang"`).
-   Its last section, **Successors**, lists animals billed as "the new
-   Punch" (Pablito, 12 Dec) in Spanish, English and Portuguese: treat each
-   as a sequel lead (see the Pablo entry in the track record).
+   Pablito (Spanish) is on the list; add new famous animals in their own
+   language as they appear.
 
    **`commentmemes.txt` is words people paste in COMMENTS** ("Washington",
    8 Dec). Comment memes are invisible to every other tool: they live under
