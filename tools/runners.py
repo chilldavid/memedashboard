@@ -50,6 +50,8 @@ STABLE_QUOTES = {"SOL", "USDC", "USDT", "WETH", "ETH", "WSOL", "WBNB", "BNB", "U
 # BNB Chain is where Chinese-language memes get minted (Niu Lai 牛来 reached
 # tens of millions there in Aug 2026), so it gets as much depth as we can afford.
 PLAN = [("solana", ("1h", "6h", "24h"), 5), ("bsc", ("1h", "6h", "24h"), 3), ("base", ("6h", "24h"), 2)]
+# --quick (hourly checks): only what moved in the last hour or six, about 1 minute.
+QUICK_PLAN = [("solana", ("1h", "6h"), 2), ("bsc", ("1h", "6h"), 2), ("base", ("1h",), 1)]
 
 
 def get(url: str) -> dict:
@@ -67,7 +69,7 @@ def num(value) -> float:
 
 def collect(max_hours: float) -> dict[str, dict]:
     pools: dict[str, dict] = {}
-    for network, durations, pages in PLAN:
+    for network, durations, pages in (QUICK_PLAN if "--quick" in sys.argv else PLAN):
         for duration in durations:
             for page in range(1, pages + 1):
                 url = (f"https://api.geckoterminal.com/api/v2/networks/{network}/trending_pools"

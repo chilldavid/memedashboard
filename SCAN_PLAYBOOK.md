@@ -683,6 +683,8 @@ X and TikTok searches on standout items before anything else.
      `out_dir` in your scratchpad. Read the newest scan in full and skim the
      others. You need the existing `slug` values, scores and coin sizes.
    - `list` collection `catalysts`.
+   - `query` collection `quick`, `order_by` `at` desc, `limit` 6: leads
+     the hourly quick checks found since the last scan. Check them first.
    - `list` collection `watch`. These are items the owner starred. Every
      starred slug must appear in your scan with a fresh `update`, even if the
      update is "nothing new".
@@ -1027,6 +1029,50 @@ X and TikTok searches on standout items before anything else.
    anything that needs a look today. If there is no alert, start with
    `No alert.` Do not commit, push, open a pull request, or republish the
    page.
+
+## Quick check (hourly, owner 21 Dec 2026)
+
+"We are constantly late to every good story." The full scans ran at 07:46,
+13:46 and 19:46 Amsterdam, leaving 12 quiet hours over the whole US
+afternoon and evening. OpenAI "daughter" broke on X at 22:44 UTC and was
+only listed at 06:58 next morning, at $137k. A quick check runs every hour
+between the full scans (Amsterdam 08:46-23:46). Its only job is to catch a
+story or coin that started since the last scan and alert on it. It does NOT
+write a scan document and does not redo the full steps.
+
+1. **Load tools** (`select:ArtifactData,WebSearch`). Read the newest
+   document in `scans` (only its slugs, titles and coin sizes), the newest
+   10 in `alerts`, and `list` `watch`. Anything already listed or alerted is
+   only news if it changed sharply (coin 3x, story jumps to big outlets).
+2. **Collect**, in parallel (about 10 credits in all):
+
+   ```bash
+   python3 tools/runners.py --quick --hours 12 > "$SCRATCH/runners.txt"
+   python3 tools/pulse.py mints crypto > "$SCRATCH/pulse.txt"          # free
+   python3 tools/ctnews.py --hours 3 > "$SCRATCH/ctnews.txt"          # about 10 credits
+   python3 tools/animalwatch.py --hours 3 > "$SCRATCH/animals.txt"    # free
+   ```
+
+   Then 2-4 WebSearch calls for breaking stories of the last few hours
+   (X, TikTok, big outlets; also one in Chinese and one in Japanese).
+   Do NOT run spread, xformats, commentmemes or upcoming here; they cost
+   20-40 credits each and belong to the full scans.
+3. **Pick at most 3 new leads**: a fresh runner with a real story behind
+   it, a breaking story from ctnews or the searches, a famous animal event.
+   Check each with `coincheck.py` (at least 4 spellings, including the
+   original language) and the fake-news checks. A lead is only real if a
+   second, independent source confirms it.
+4. **Alert rules are the same as step 10** (SAFE main coin, virality or
+   story test, not alerted before, at most 3). Write each alert to
+   `alerts` as in step 10, with `quick: true`. Also write the leads that
+   did not reach an alert to collection `quick` (id = UTC time like
+   `2026-12-21T1546Z`; fields `at`, `leads`: list of {`title`, `why`,
+   `coin`, `evidence`}) so the next full scan picks them up first. Full
+   scans: read the newest 6 `quick` docs in step 2.
+5. **Finish** with plain text. With an alert, the first line is the same
+   `ALERT: ...` line as step 11. Without one, the ONLY text is
+   `No alert.` plus at most one line naming a lead to watch. Keep it short:
+   the owner reads it on a phone. Do not commit, push or republish.
 
 ## Scan document
 

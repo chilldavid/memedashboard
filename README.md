@@ -21,7 +21,7 @@ internet and in the world that could become a memecoin.
 | --- | --- |
 | `index.html` | The dashboard page. Published as a Claude artifact. |
 | `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
-| `tools/runners.py` | The fastest signal: coins under 72 hours old that already trade over $50k a day, grouped by name, with DexScreener links and PvP flags. Each scan works backwards from these to the meme behind them. |
+| `tools/runners.py` | The fastest signal: coins under 72 hours old that already trade over $50k a day, grouped by name, with DexScreener links and PvP flags. Each scan works backwards from these to the meme behind them. `--quick` reads only the 1h and 6h lists, for the hourly quick checks. |
 | `tools/ctnews.py` | Crypto and AI Twitter in real time: latest posts of the loudest breaking-news accounts, and the names several of them mention (a new group, product or slogan is a likely ticker). About 10 credits. |
 | `tools/xformats.py` | Rising meme formats on X ("How I see every ___"): searches common caption openers and lists the ones several accounts posted in the last 18 hours, plus new repeated openings. About 30 credits. |
 | `tools/commentmemes.py` | Comment memes (a word people paste under random posts, like "Washington"): finds "why is everyone commenting X" videos and posts, then checks each word with a second TikTok search. About 40 credits. |
