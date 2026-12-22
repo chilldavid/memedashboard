@@ -405,6 +405,40 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**So (総), the Soja mayor's cat (22 Dec 2026). Seven scans missed a
+coin sitting at $35-75k on a huge story.** The owner: "Japanese mayors
+coin wasnt listed once despite being a 2 dayold coin and story (coin was
+already at 30k) now its pumped 10x to 300k you tell me about it".
+Timeline: on 16 Dec Soichi Kataoka, mayor of Soja (Okayama, Japan), posted
+a rescued Siamese kitten asking for an adopter; the kitten kept nuzzling
+his face and replies said it had chosen him. Thai news had it at 30M views
+on 17 Dec; Japanese TV at 67-76M views by 19-21 Dec ("総社市長SNS大バズり
+「7590万」再生"); Korean and Taiwanese news on 21 Dec. On 20 Dec 06:43 UTC
+he kept the cat (609k likes) and Jiji Press said it would be his
+"secretary", named 総 (So) after the city. $総 (pump.fun) opened its pool
+at 09:33 UTC that day linking the Jiji article and traded at $35-75k for a
+day and a half. Around 00:00 UTC on 22 Dec (the night gap) it went about
+10x to $340k. The first scan to list it was 22 Dec 06:58, at $242k.
+What went wrong:
+1. **No scan read foreign "this post went viral" news.** animalwatch.py
+   only follows animals that are ALREADY famous; this cat was new.
+   `viralnews.py` (step 3) now searches Google News in 9 languages for
+   virality headlines (バズ, 万再生, 爆红, 조회수, ไวรัล, million views),
+   pulls out the view number and flags animals, officials and kids as
+   COINABLE. Run over 17-22 Dec it puts this cat first in six languages.
+2. **A one-character coin name hid the story.** `総` means nothing until
+   translated, but the coin's website link WAS the Jiji article. Any
+   ASIAN-SCRIPT runner that links a news article: open the article and
+   list the story, even when the volume is modest.
+3. **A real person's pet is still an animal story.** The cat passes the
+   story test (named animal, sweet, huge ordinary reach, more to come).
+   The mayor not endorsing a coin is a caution, not a reason to skip.
+Rule: a COINABLE line in `viralnews.txt` with 10M+ views, or the same
+story in 3+ languages, gets listed THAT scan with a coin check on every
+spelling (native, romanised, English, nickname: 総, So, Sou, Nyaa-chan,
+"mayor's cat", "secretary cat"). A SAFE coin under $100k on it is the
+find; alert if it passes the step 10 story test.
+
 **CCTV Gala mascot (17 Dec 2026). Late by hours, though the talk was
 there for days.** The owner: "The CCTV Gala mascot should have been noted
 as an upcoming catalyst to scan & watch out for, now we're late", and:
@@ -701,6 +735,7 @@ X and TikTok searches on standout items before anything else.
    python3 tools/xformats.py > "$SCRATCH/xformats.txt"   # about 30 credits
    python3 tools/commentmemes.py > "$SCRATCH/commentmemes.txt"   # about 40 credits
    python3 tools/animalwatch.py > "$SCRATCH/animalwatch.txt"   # free
+   python3 tools/viralnews.py > "$SCRATCH/viralnews.txt"   # free: foreign "went viral" news (So, 22 Dec)
    python3 tools/upcoming.py > "$SCRATCH/upcoming.txt"   # about 25 credits
    ```
 
@@ -1051,6 +1086,7 @@ write a scan document and does not redo the full steps.
    python3 tools/pulse.py mints crypto > "$SCRATCH/pulse.txt"          # free
    python3 tools/ctnews.py --hours 3 > "$SCRATCH/ctnews.txt"          # about 10 credits
    python3 tools/animalwatch.py --hours 3 > "$SCRATCH/animals.txt"    # free
+   python3 tools/viralnews.py --hours 6 > "$SCRATCH/viralnews.txt"    # free
    ```
 
    Then 2-4 WebSearch calls for breaking stories of the last few hours
@@ -1058,7 +1094,8 @@ write a scan document and does not redo the full steps.
    Do NOT run spread, xformats, commentmemes or upcoming here; they cost
    20-40 credits each and belong to the full scans.
 3. **Pick at most 3 new leads**: a fresh runner with a real story behind
-   it, a breaking story from ctnews or the searches, a famous animal event.
+   it, a breaking story from ctnews or the searches, a famous animal event,
+   a COINABLE viralnews line with 10M+ views not listed before.
    Check each with `coincheck.py` (at least 4 spellings, including the
    original language) and the fake-news checks. A lead is only real if a
    second, independent source confirms it.
