@@ -405,6 +405,36 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**Grapes in mouth / $Grapeify (26 Dec 2026). Listed four days late.**
+The owner: "Shouldve had grapify much earlier". AI edits that stuff
+anyone's mouth with green grapes ("47 grapes") spread on TikTok:
+@gamerboyz959 100k plays on 20 Dec, @zom._bixxe 1.36M on 21 Dec with the
+caption "edit: why is this blowing up it was just supposed to be a random
+post", @sussyamonguscupcake 610k on 22 Dec. @Grapeifyonsol posted "Get
+grapeified" on X on 22 Dec 15:40 UTC (5.4k likes); $Grapeify (pump.fun)
+graduated on 24 Dec 01:42 at about $22k and tripled. Thirteen scans
+missed it; the first listing was 26 Dec 07:04 at $61k.
+What went wrong:
+1. **The videos used the plain tag #grapes and many different sounds.**
+   sounds.py ranks sounds and samples about 10 videos per search; the
+   trend sites (Trendhaus, Tokchart, ViralRemix) never listed it.
+2. **The coin traded too little for runners** (under $50k a day), and
+   pump.fun's exchange lists only coins trading over $1M a day. A coin
+   this small can only be found from the meme side.
+3. **A wrong link:** the 26 Dec scan tied a 12 Dec "fixed your image"
+   post (21k likes) to the meme without seeing the picture. It is an
+   unrelated monkey drawing. Scans CAN look at pictures: get the
+   `media_url_https` from the X search result, download it to the
+   scratchpad and open it with Read. Never tie an image post to a meme
+   without looking at it.
+Fix: `blowups.py` (step 3) searches TikTok for captions creators add when
+a video takes off ("why is this blowing up", "didn't expect this to blow
+up"). Run on 26 Dec over the past week, the grape video is in it with its
+plain tag #grapes. Rule: a blown-up video whose joke is a COPYABLE format
+(an AI edit, a filter, a skit anyone can redo) with a plain-word tag:
+search that word on TikTok this-week; 5+ accounts over 100k plays = list
+it that scan and coin-check the word and its -ify/-ified forms.
+
 **So (総), the Soja mayor's cat (22 Dec 2026). Seven scans missed a
 coin sitting at $35-75k on a huge story.** The owner: "Japanese mayors
 coin wasnt listed once despite being a 2 dayold coin and story (coin was
@@ -736,6 +766,7 @@ X and TikTok searches on standout items before anything else.
    python3 tools/commentmemes.py > "$SCRATCH/commentmemes.txt"   # about 40 credits
    python3 tools/animalwatch.py > "$SCRATCH/animalwatch.txt"   # free
    python3 tools/viralnews.py > "$SCRATCH/viralnews.txt"   # free: foreign "went viral" news (So, 22 Dec)
+   python3 tools/blowups.py > "$SCRATCH/blowups.txt"   # about 8 credits: TikToks that just blew up (Grapes, 26 Dec)
    python3 tools/upcoming.py > "$SCRATCH/upcoming.txt"   # about 25 credits
    ```
 
