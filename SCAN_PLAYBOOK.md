@@ -784,6 +784,13 @@ X and TikTok searches on standout items before anything else.
    - `list` collection `catalysts`.
    - `query` collection `quick`, `order_by` `at` desc, `limit` 6: leads
      the hourly quick checks found since the last scan. Check them first.
+   - `list` collection `hidden`. **These are stories the owner hid (owner,
+     28 Dec 2026: "allow me to hide stories so they dont reappear in future
+     scans").** Never list a hidden slug again, never alert on it, never
+     write it to `quick`, and do not spend searches on it. This also covers
+     the same story under a new slug: if an item is clearly the same meme,
+     person, animal or coin as a hidden one (check its `title`), skip it.
+     Only a genuinely different story that shares a word is allowed.
    - `list` collection `watch`. These are items the owner starred. Every
      starred slug must appear in your scan with a fresh `update`, even if the
      update is "nothing new".
@@ -1143,7 +1150,8 @@ write a scan document and does not redo the full steps.
 
 1. **Load tools** (`select:ArtifactData,WebSearch`). Read the newest
    document in `scans` (only its slugs, titles and coin sizes), the newest
-   10 in `alerts`, and `list` `watch`. Anything already listed or alerted is
+   10 in `alerts`, `list` `watch`, and `list` `hidden` (stories the owner
+   hid: never alert on them or the same story under another slug). Anything already listed or alerted is
    only news if it changed sharply (coin 3x, story jumps to big outlets).
 2. **Collect**, in parallel (about 10 credits in all):
 
