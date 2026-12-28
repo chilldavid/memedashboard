@@ -405,6 +405,41 @@ character names on screen is an early find: run `coincheck.py` on the
 exact name and its likely ticker. If no SAFE coin exists yet, alert with
 "no coin yet" so the owner sees it before the mint.
 
+**Pope Leo's puppy Max (28 Dec 2026). Alerted at $47k, then buried.**
+The owner: "I dont see yesterdays scans showing the popes dog. Wouldve
+been great". Italian TV (Tg5) reported on 27 Dec, about 17:30 UTC, that
+Pope Leo XIV has a white chow chow puppy named Max, a gift from Peru;
+ANSA, Repubblica and Corriere followed within two hours. $Max (pump.fun)
+opened at 20:17 UTC. The 19:00 full scan missed the story. The 20:52 quick
+check alerted at $47k. The 21:56 full scan saw $Max fall to $13k and gave
+it score 6, below six other items, outside the headline. English outlets
+(Yahoo, Parade, Mediaite) picked it up from 03:00 UTC and $Max ran from
+about $8k to about $475k by 06:00.
+What went wrong:
+1. **No tool read Italian news or looked for a famous person's new pet.**
+   `viralnews.py` now also searches Italian, French, German, Spanish,
+   Portuguese, Japanese, Chinese and Korean for "new dog/puppy/cat named"
+   headlines and lists every headline with a FAMOUS person and an animal.
+2. **A falling coin was read as a weaker story.** The story had not
+   changed; only the price had. Same lesson as Pablo: a cheap coin on a
+   live story is an opportunity, not a reason to drop it.
+3. **The next step was predictable and still not watched.** The item said
+   "big English outlets would be the next step". A story that starts in a
+   non-English country about a world-famous person almost always reaches
+   English outlets within 12 hours, usually the US morning or night.
+Rules:
+- **An alerted story keeps its score and its place at the top of the scan
+  and in the headline until the STORY weakens** (denied, debunked, or no
+  new coverage for 24 hours). A coin falling does not lower the score;
+  write the drop in `update` and say the coin is cheaper now.
+- **A famous person's new pet with a name is a story on its own** (story
+  test: famous person, new chapter, cute, more to come). List it the scan
+  it appears, coin-check the pet's name plus "<person> dog/cat/puppy".
+- **Watch the second wave:** when a story is only in one non-English
+  language, write `Next: English outlets` and the quick checks look for
+  the first English article; that moment alerts again if the coin is
+  still under about $500k.
+
 **Grapes in mouth / $Grapeify (26 Dec 2026). Listed four days late.**
 The owner: "Shouldve had grapify much earlier". AI edits that stuff
 anyone's mouth with green grapes ("47 grapes") spread on TikTok:
@@ -1126,7 +1161,9 @@ write a scan document and does not redo the full steps.
    20-40 credits each and belong to the full scans.
 3. **Pick at most 3 new leads**: a fresh runner with a real story behind
    it, a breaking story from ctnews or the searches, a famous animal event,
-   a COINABLE viralnews line with 10M+ views not listed before.
+   a COINABLE viralnews line with 10M+ views not listed before, a FAMOUS
+   person's new pet, or the first English article on a story listed only
+   in another language (the second wave: Pope's dog Max, 28 Dec).
    Check each with `coincheck.py` (at least 4 spellings, including the
    original language) and the fake-news checks. A lead is only real if a
    second, independent source confirms it.
