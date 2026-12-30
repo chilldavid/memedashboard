@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -65,6 +66,28 @@ def describe(post: dict, indent: str = "") -> list[str]:
     return lines
 
 
+def read_paid(url: str) -> str | None:
+    """Second try through ScrapeCreators (1 credit): X's embed service refuses many
+    fresh posts. Also shows the follower count: 40 followers means nobody saw it."""
+    try:
+        req = urllib.request.Request("https://api.scrapecreators.com/v1/twitter/tweet?url=" + urllib.parse.quote(url, safe=""),
+                                     headers={"x-api-key": "proxy-injected", "User-Agent": "meme-radar"})
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            data = json.load(resp)
+        user = data["core"]["user_results"]["result"]
+        old = data.get("legacy") or {}
+        note = ((data.get("note_tweet") or {}).get("note_tweet_results") or {}).get("result") or {}
+        text = re.sub(r"\s+", " ", note.get("text") or old.get("full_text") or "").strip()
+        views = (data.get("views") or {}).get("count") or "?"
+        media = [m.get("media_url_https", "") for m in (old.get("extended_entities") or {}).get("media", [])]
+        line = (f"@{user['core']['screen_name']} ({user['core'].get('name', '')}, "
+                f"{(user.get('legacy') or {}).get('followers_count', 0):,} followers), {old.get('created_at', '')}, "
+                f"{old.get('favorite_count', 0):,} likes, {views} views: \"{text}\"")
+        return line + (f"\n  image: {media[0]}" if media else "") + f"\n  link: {url}"
+    except Exception:
+        return None
+
+
 def coin_links(chain: str, address: str) -> list[str]:
     """X links a coin's creators attached on DexScreener (pair or token address)."""
     urls: list[str] = []
@@ -85,7 +108,7 @@ def coin_links(chain: str, address: str) -> list[str]:
     return urls
 
 
-def report(urls: list[str]) -> list[str]:
+def report(urls: list[str], paid: int = 0) -> list[str]:
     lines: list[str] = []
     for url in urls:
         match = STATUS.search(url)
@@ -93,7 +116,11 @@ def report(urls: list[str]) -> list[str]:
             lines.append(f"(not a single post, cannot be read here: {url})")
             continue
         post = read(match.group(2))
-        lines += describe(post) if post else [f"(post unavailable: {url})"]
+        if post:
+            lines += describe(post)
+            continue
+        paid -= 1  # only direct requests may use the paid fallback, runners.py reads dozens of posts
+        lines.append((read_paid("https://" + match.group(0)) if paid >= 0 else None) or f"(post unavailable: {url})")
     return lines
 
 
@@ -106,9 +133,9 @@ def main() -> None:
         if not links:
             print("The coin has no links attached.")
             return
-        print("\n".join(report(links)))
+        print("\n".join(report(links, paid=2)))
     else:
-        print("\n".join(report(args)))
+        print("\n".join(report(args, paid=3)))
 
 
 if __name__ == "__main__":

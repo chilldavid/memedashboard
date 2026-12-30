@@ -336,17 +336,17 @@ def check_fresh(seen: dict, known: set, night: bool) -> list[str]:
     return hits
 
 
-def note_links(groups: dict, seen: dict) -> list[str]:
+def note_links(groups: dict, seen: dict, need: int) -> list[str]:
     """New launches that all point at one post or article: a story is forming."""
     hits = []
     for t in get("https://lite-api.jup.ag/tokens/v2/recent") or []:
         link = link_of(t)
         if "/status/" in link or (link.startswith("http") and len(urllib.parse.urlparse(link).path) > 12):
-            groups.setdefault(link, {})[t.get("id")] = str(t.get("name") or t.get("symbol"))
+            groups.setdefault(link, {})[t.get("dev") or t.get("id")] = str(t.get("name") or t.get("symbol"))
     for link, made in groups.items():
-        if len(made) >= 4 and link not in seen:
+        if len(made) >= need and link not in seen:
             seen[link] = iso(now())
-            hits.append(f"FORMING: {len(made)} new coins link the same source: {link}\n  names: "
+            hits.append(f"FORMING: {len(made)} different people launched a coin linking the same source: {link}\n  names: "
                         + ", ".join(sorted(set(made.values()))[:8]))
     return hits
 
@@ -381,7 +381,7 @@ def watch(args) -> None:
                 turn += 1
                 hits += check_launch(story, name, seen, args.night)
                 time.sleep(1.2)
-        hits += note_links(groups, seen)
+        hits += note_links(groups, seen, 8 if args.night else 4)
         time.sleep(1.2)
         write_state(args.state, state)
     state["fresh_seeded"], state["turn"] = True, turn
