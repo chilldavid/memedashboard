@@ -171,12 +171,35 @@ def check(term: str) -> None:
     print()
 
 
+def small_coins(term: str) -> None:
+    """Tiny Solana coins DexScreener's search does not show (Jumtle, Poppy's brother:
+    we tried the exact right name and reported "no coin", audit 30 Dec 2026)."""
+    import follow  # local import: follow.py is optional here
+    rows = follow.get("https://lite-api.jup.ag/tokens/v2/search?query=" + urllib.parse.quote(term))
+    if rows is None:
+        print("  Jupiter lookup failed: small coins NOT checked for this name.\n")
+        return
+    rows = [t for t in rows if follow.name_match(term, t) and int(t.get("holderCount") or 0) >= 20]
+    rows.sort(key=lambda t: -int(t.get("holderCount") or 0))
+    if rows:
+        print(f"  Jupiter, incl. tiny coins ({len(rows)} with 20+ holders). Newest story coins often show here first:")
+        for t in rows[:4]:
+            pad = t.get("launchpad") or "no launchpad"
+            print(f"  - {str(t.get('name'))[:40]} (${t.get('symbol')}): mcap ${float(t.get('mcap') or 0):,.0f}, "
+                  f"{t.get('holderCount')} holders, {(follow.now() - follow.created(t)) / 86400:.1f} days old, {pad}"
+                  f"{'' if pad in follow.APPROVED else ' (NOT approved: mention, never list as the coin)'} :: token {t.get('id')}")
+    else:
+        print("  Jupiter: no coin with this name and 20+ holders either.")
+    print()
+
+
 def main() -> None:
     terms = sys.argv[1:]
     if not terms:
         sys.exit(__doc__)
     for term in terms:
         check(term)
+        small_coins(term)
 
 
 if __name__ == "__main__":

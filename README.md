@@ -22,6 +22,7 @@ internet and in the world that could become a memecoin.
 | `index.html` | The dashboard page. Published as a Claude artifact. |
 | `SCAN_PLAYBOOK.md` | The instructions every scan follows. Edit this to change what the scans look for. |
 | `tools/runners.py` | The fastest signal: coins under 72 hours old that already trade over $50k a day, grouped by name, with DexScreener links and PvP flags. Each scan works backwards from these to the meme behind them. `--quick` reads only the 1h and 6h lists, for the hourly quick checks. |
+| `tools/follow.py` | **The follower.** Between scans it checks, every few minutes, all coins of the last 7 days, searches for a launch on every story without a coin, and reads fresh Solana coins with real buyers plus the post they link (Jupiter). Also keeps the scoreboard. Free. Built after the audit of 30 Dec 2026. |
 | `tools/ctnews.py` | Crypto and AI Twitter in real time: latest posts of the loudest breaking-news accounts, and the names several of them mention (a new group, product or slogan is a likely ticker). About 10 credits. |
 | `tools/xformats.py` | Rising meme formats on X ("How I see every ___"): searches common caption openers and lists the ones several accounts posted in the last 18 hours, plus new repeated openings. About 30 credits. |
 | `tools/commentmemes.py` | Comment memes (a word people paste under random posts, like "Washington"): finds "why is everyone commenting X" videos and posts, then checks each word with a second TikTok search. About 40 credits. |
@@ -43,7 +44,9 @@ internet and in the world that could become a memecoin.
 ## Using the dashboard
 
 - **Signals** shows one scan. Pick an older scan with the buttons at the top.
-- **Early finds** come first: small, young things with no real coin yet. Each says how old it is and how strong the evidence is. **Already on the radar** lists the well-known ones for context.
+- At most 10 stories are on top. **The rest of this scan** and **Waiting for a coin** are folded lists below them; both are still followed in the background.
+- **Scoreboard** shows what every alerted coin did afterwards, good or bad.
+- **Early finds** come first: young stories with a small coin. Each says how old it is and how strong the evidence is. **Already on the radar** lists the well-known ones for context.
 - The big number is meme potential from 1 to 10. It is not a price forecast.
 - The coloured bar shows how far along the hype is: seed, rising, peaking, fading.
 - The coin label says whether someone has already made a coin for it.

@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Meme Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -89,8 +90,8 @@ body {
 .mr-brief-notes { margin: 0; color: var(--ink-2); max-width: 65ch; }
 
 /* Tabs and filters */
-.mr-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); }
-.mr-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; font-weight: 600; color: var(--ink-2); margin-bottom: -1px; }
+.mr-tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.mr-tab { white-space: nowrap; flex: none; background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; font-weight: 600; color: var(--ink-2); margin-bottom: -1px; }
 .mr-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .mr-tab .mr-count { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; margin-left: 5px; color: var(--ink-2); }
 .mr-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
@@ -113,6 +114,9 @@ body {
 .mr-seen { font-size: 0.75rem; color: var(--ink-2); }
 .mr-star { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; font-size: 0.8125rem; font-weight: 500; }
 .mr-star[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.mr-hide { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); }
+.mr-hide:hover:not(:disabled) { border-color: var(--peak); color: var(--peak); }
+.mr-topline > .mr-hide:only-of-type { margin-left: auto; }
 .mr-title { font-family: var(--font-display); font-weight: 600; font-size: 1.3125rem; line-height: 1.2; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 .mr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 0.8125rem; }
 .mr-stage { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
@@ -171,6 +175,23 @@ body {
 .mr-proof[data-proof="solid"] { color: var(--seed); }
 .mr-age { color: var(--ink-2); white-space: nowrap; }
 
+.mr-more { border-top: 1px solid var(--line); padding-top: 14px; }
+.mr-more > summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; }
+.mr-more > summary small { font-family: var(--font-body); font-weight: 400; font-size: 0.8125rem; color: var(--ink-2); margin-left: 6px; }
+.mr-more[open] > summary { margin-bottom: 14px; }
+.mr-board-sum { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; }
+.mr-board-sum div { display: flex; flex-direction: column; }
+.mr-board-sum dt { order: 2; font-size: 0.8125rem; color: var(--ink-2); }
+.mr-board-sum dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mr-call { padding-block: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.mr-call-title { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.mr-call-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 12px; font-variant-numeric: tabular-nums; }
+.mr-call-nums span { display: flex; flex-direction: column; font-size: 0.9375rem; font-weight: 600; }
+.mr-call-nums small { font-weight: 400; font-size: 0.75rem; color: var(--ink-2); }
+.mr-call-nums .up { color: var(--seed); }
+.mr-call-nums .down { color: var(--peak); }
+@media (max-width: 520px) { .mr-call-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 .mr-empty { border: 1px dashed var(--line); border-radius: 10px; padding: 28px 20px; color: var(--ink-2); }
 .mr-empty h2 { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
 .mr-empty p { margin: 0; max-width: 60ch; }
@@ -208,7 +229,9 @@ body {
   <div class="mr-tabs" role="tablist" aria-label="Views">
     <button class="mr-tab" role="tab" id="mr-tab-signals" data-tab="signals" aria-selected="true">Signals<span class="mr-count" id="mr-count-signals"></span></button>
     <button class="mr-tab" role="tab" id="mr-tab-calendar" data-tab="calendar" aria-selected="false">Catalysts<span class="mr-count" id="mr-count-calendar"></span></button>
+    <button class="mr-tab" role="tab" id="mr-tab-scoreboard" data-tab="scoreboard" aria-selected="false">Scoreboard</button>
     <button class="mr-tab" role="tab" id="mr-tab-starred" data-tab="starred" aria-selected="false">Starred<span class="mr-count" id="mr-count-starred"></span></button>
+    <button class="mr-tab" role="tab" id="mr-tab-hidden" data-tab="hidden" aria-selected="false">Hidden<span class="mr-count" id="mr-count-hidden"></span></button>
   </div>
 
   <div class="mr-tools" id="mr-tools">
@@ -227,7 +250,7 @@ body {
   <main id="mr-main"></main>
 
   <footer class="mr-foot">
-    <p>Scores rate how memeable something is, from 1 to 10. They are not price predictions. A coin sharing a meme's name is often a copycat or a scam, so check the contract and liquidity yourself before buying anything.</p>
+    <p>Scores rate how memeable something is, from 1 to 10. They are not price predictions: when we checked 255 coins on 30 December 2026, high scores did no better than low ones. A coin sharing a meme's name is often a copycat or a scam, so check the contract and liquidity yourself before buying anything.</p>
   </footer>
 </div>
 
@@ -251,6 +274,9 @@ body {
     scans: [],                // newest first
     catalysts: [],
     watch: {},                // slug -> {title, addedAt}
+    hidden: {},               // slug -> {title, hiddenAt}: never shown, skipped by future scans
+    board: null,              // {at, summary, calls}: what every alerted coin did afterwards
+    open: {},                 // which folded lists are open
     alerts: [],               // urgent notices from watchers, newest first
     selectedId: null,         // null follows the newest scan
     tab: "signals",
@@ -351,7 +377,7 @@ body {
     var seen = {};
     state.scans.forEach(function (s) {
       if (str(s.at) >= str(scan.at)) return;
-      list(s.items).forEach(function (it) {
+      list(s.items).concat(list(s.trends)).forEach(function (it) {
         var slug = str(it && it.slug);
         if (!slug) return;
         if (!seen[slug]) seen[slug] = { count: 0, first: s.at };
@@ -432,11 +458,13 @@ body {
   }
 
   function renderTabs() {
-    ["signals", "calendar", "starred"].forEach(function (t) {
+    ["signals", "calendar", "scoreboard", "starred", "hidden"].forEach(function (t) {
       $("mr-tab-" + t).setAttribute("aria-selected", state.tab === t ? "true" : "false");
     });
     var scan = currentScan();
-    $("mr-count-signals").textContent = scan ? String(list(scan.items).length) : "";
+    $("mr-count-signals").textContent = scan ? String(list(scan.items).filter(function (it) { return it && !isHidden(it.slug) && !isWaiting(it); }).slice(0, TOP).length) : "";
+    var hiddenCount = Object.keys(state.hidden).length;
+    $("mr-count-hidden").textContent = hiddenCount ? String(hiddenCount) : "";
     $("mr-count-calendar").textContent = state.catalysts.length ? String(upcoming().length) : "";
     var starred = Object.keys(state.watch).length;
     $("mr-count-starred").textContent = starred ? String(starred) : "";
@@ -521,6 +549,25 @@ body {
     });
   }
 
+  function hideButton(slug, title) {
+    if (!ID_OK.test(slug) || !db) return null;
+    var on = !!state.hidden[slug];
+    return el("button", {
+      class: "mr-hide", type: "button",
+      text: on ? "Unhide" : "Hide",
+      title: on ? "Show this again and let scans list it" : "Hide this story here and in all future scans",
+      disabled: state.canWrite ? null : "disabled",
+      onclick: function () { toggleHide(slug, title); }
+    });
+  }
+
+  function isHidden(slug) { return !!state.hidden[str(slug)]; }
+
+  function alertHidden(a) {
+    var id = str(a && a.id);
+    return Object.keys(state.hidden).some(function (s) { return id === s || id.indexOf(s + "-") === 0; });
+  }
+
   function sub(label, text) {
     if (!str(text)) return null;
     return el("p", { class: "mr-sub" }, el("span", { class: "mr-label", text: label + " " }), text);
@@ -572,6 +619,8 @@ body {
     if (extraNote) top.appendChild(el("span", { class: "mr-seen", text: extraNote }));
     var star = starButton(slug, str(it.title));
     if (star) top.appendChild(star);
+    var hide = hideButton(slug, str(it.title));
+    if (hide) top.appendChild(hide);
 
     var meta = el("div", { class: "mr-meta" }, compact ? null : stageNode(it.stage), coinNode(it.coin), ageNode(it.started), compact ? null : proofNode(it.proof));
     var platforms = list(it.platforms).filter(function (p) { return str(p); });
@@ -599,10 +648,10 @@ body {
     if (!scan) {
       if (state.status === "loading") main.appendChild(empty("Loading the scan log", "Signals from the latest scan will appear here."));
       else if (state.status === "unavailable") main.appendChild(empty("Open this in Claude", "The scan log is only reachable when you are signed in and viewing this page on claude.ai."));
-      else main.appendChild(empty("No scans yet", "Scans run three times a day: morning, afternoon and evening. Each one lists memes, viral trends, news events and upcoming catalysts that could become coins."));
+      else main.appendChild(empty("No scans yet", "Each scan lists memes, viral trends, news events and upcoming catalysts that could become coins."));
       return;
     }
-    var items = list(scan.items).filter(function (it) { return it && typeof it === "object"; });
+    var items = list(scan.items).concat(list(scan.trends)).filter(function (it) { return it && typeof it === "object" && !isHidden(it.slug); });
     renderChips(items);
     var hist = seenBefore(scan);
     var shown = items.filter(function (it) {
@@ -620,14 +669,20 @@ body {
       }
       return byScore;
     });
-    if (!shown.length) { main.appendChild(empty("Nothing in this scan", "This scan did not find anything worth flagging in this category.")); return; }
+    var waitingList = shown.filter(isWaiting);
+    shown = shown.filter(function (it) { return !isWaiting(it); });
+    var rest = shown.slice(TOP);
+    // Starred stories always stay in view, even below the top 10.
+    shown = shown.slice(0, TOP).concat(rest.filter(function (it) { return state.watch[str(it.slug)]; }));
+    rest = rest.filter(function (it) { return !state.watch[str(it.slug)]; });
+    if (!shown.length && !waitingList.length) { main.appendChild(empty("Nothing in this scan", "This scan did not find anything worth flagging in this category.")); return; }
     var early = shown.filter(function (it) { return !isKnown(it); });
     var known = shown.filter(isKnown);
     if (early.length) {
       var box = el("div", { class: "mr-list" });
       early.forEach(function (it) { box.appendChild(signalRow(it, hist, null, false)); });
       main.appendChild(el("section", { class: "mr-section" },
-        el("h2", { class: "mr-section-head" }, "Early finds", el("small", { text: "Small, young, and with no real coin yet. Evidence is often thin." })),
+        el("h2", { class: "mr-section-head" }, "Early finds", el("small", { text: "Young stories with a small coin. Evidence is often thin." })),
         box));
     }
     if (known.length) {
@@ -637,10 +692,63 @@ body {
         el("h2", { class: "mr-section-head" }, "Already on the radar", el("small", { text: "Widely seen or already has a sizeable coin. Listed for context." })),
         box2));
     }
+    if (rest.length) main.appendChild(moreList("The rest of this scan", "Still followed in the background. You only hear about one if it wakes up.", rest, hist));
+    if (waitingList.length) main.appendChild(moreList("Waiting for a coin", "Stories and trends without a coin. Checked for a launch every few minutes.", waitingList, hist));
+  }
+
+  var TOP = 10;
+  function isWaiting(it) {
+    return !state.watch[str(it.slug)] && !list(it.coin && it.coin.tokens).some(function (t) { return t && safeUrl(t.url); });
+  }
+
+  function moreList(title, note, items, hist) {
+    var box = el("div", { class: "mr-list" });
+    items.forEach(function (it) { box.appendChild(signalRow(it, hist, null, true)); });
+    var d = el("details", { class: "mr-more mr-section" }, el("summary", null, title + " (" + items.length + ")", el("small", { text: note })), box);
+    d.open = !!state.open[title];
+    d.addEventListener("toggle", function () { state.open[title] = d.open; });
+    return d;
+  }
+
+  function renderScoreboard(main) {
+    var b = state.board, calls = list(b && b.calls).filter(function (c) { return c && Number(c.m0) > 0; });
+    if (!calls.length) {
+      main.appendChild(empty("No results yet", "Every alert lands here with what its coin did afterwards, good or bad."));
+      return;
+    }
+    var s = b.summary || {};
+    var stat = function (value, label) { return el("div", null, el("dt", { text: label }), el("dd", { text: value })); };
+    var sum = el("dl", { class: "mr-board-sum" }, stat(String(calls.length), "alerts with a coin"));
+    if (Number(s.measured) > 0) {
+      sum.appendChild(stat(Math.round(100 * s.up / s.measured) + "%", "were higher a day later"));
+      var m = Math.round((Number(s.median) - 1) * 100);
+      sum.appendChild(stat((m > 0 ? "+" : "") + m + "%", "typical result after a day"));
+    }
+    sum.appendChild(stat(String(Number(s.doubled) || 0), "at least doubled at some point"));
+    main.appendChild(sum);
+    main.appendChild(el("p", { class: "mr-hidden-note", text: "Updated " + ago(b.at) + ". Sizes are market caps. The highest point is rarely a price anyone could sell at." }));
+    var box = el("div", { class: "mr-list" });
+    calls.slice(0, 100).forEach(function (c) {
+      var m0 = Number(c.m0);
+      var cell = function (label, value) {
+        if (value === undefined || value === null) return el("span", null, el("small", { text: label }), "\u2013");
+        var n = Number(value), x = n / m0;
+        if (label === "At the alert") return el("span", null, el("small", { text: label }), "$" + shortMoney(n));
+        var txt = n <= 0 ? "Delisted" : "$" + shortMoney(n) + " (" + (x >= 10 ? Math.round(x) : x.toFixed(1)) + "x)";
+        return el("span", { class: x > 1 ? "up" : x < 1 ? "down" : "" }, el("small", { text: label }), txt);
+      };
+      var top = el("div", { class: "mr-topline" }, el("span", { class: "mr-seen", text: clock(c.at) }));
+      var a = link(str(c.sym) || "chart", c.url);
+      if (a) { a.className = "mr-token"; top.appendChild(a); }
+      box.appendChild(el("article", { class: "mr-call" }, top, el("p", { class: "mr-call-title", text: str(c.title) || str(c.slug) }),
+        el("div", { class: "mr-call-nums" }, cell("At the alert", m0), cell("1 day later", c.d1), cell("Highest seen", c.peak), cell("Now", c.now))));
+    });
+    main.appendChild(box);
   }
 
   function upcoming() {
     return state.catalysts.filter(function (c) {
+      if (isHidden(c.slug)) return false;
       if (!str(c.date)) return true;
       var d = dayDiff(c.date);
       return d === null || d >= -1;
@@ -675,6 +783,8 @@ body {
       if (str(c.dateLabel)) top.appendChild(el("span", { class: "mr-seen", text: c.dateLabel }));
       var star = starButton(str(c.slug), str(c.title));
       if (star) top.appendChild(star);
+      var hideC = hideButton(str(c.slug), str(c.title));
+      if (hideC) top.appendChild(hideC);
       var body = el("div", { class: "mr-body" }, top, el("h3", { class: "mr-title", text: str(c.title) || "Untitled" }));
       var meta = el("div", { class: "mr-meta" }, coinNode(c.coin));
       if (meta.childNodes.length) body.appendChild(meta);
@@ -695,7 +805,7 @@ body {
     slugs.forEach(function (slug) {
       var found = null, foundScan = null;
       for (var i = 0; i < state.scans.length && !found; i++) {
-        list(state.scans[i].items).forEach(function (it) { if (!found && it && it.slug === slug) { found = it; foundScan = state.scans[i]; } });
+        list(state.scans[i].items).concat(list(state.scans[i].trends)).forEach(function (it) { if (!found && it && it.slug === slug) { found = it; foundScan = state.scans[i]; } });
       }
       if (!found) state.catalysts.forEach(function (c) { if (!found && c.slug === slug) found = c; });
       if (found) {
@@ -708,10 +818,31 @@ body {
     main.appendChild(box);
   }
 
+  function renderHidden(main) {
+    var slugs = Object.keys(state.hidden);
+    if (!slugs.length) {
+      main.appendChild(empty("Nothing hidden", "Press Hide on any story you are done with. It disappears from this page and future scans skip it. You can bring it back here."));
+      return;
+    }
+    slugs.sort(function (a, b) { return str(state.hidden[b].hiddenAt) < str(state.hidden[a].hiddenAt) ? -1 : 1; });
+    main.appendChild(el("p", { class: "mr-hidden-note", text: "Future scans skip these stories. Press Unhide to see one again." }));
+    var box = el("div", { class: "mr-list" });
+    slugs.forEach(function (slug) {
+      var h = state.hidden[slug];
+      var top = el("div", { class: "mr-topline" }, el("span", { class: "mr-seen", text: "Hidden " + ago(h.hiddenAt) }));
+      var btn = hideButton(slug, str(h.title));
+      if (btn) top.appendChild(btn);
+      var body = el("div", { class: "mr-body" }, top, el("h3", { class: "mr-title", text: str(h.title) || slug }));
+      box.appendChild(el("article", { class: "mr-item mr-item--known" }, el("div", { class: "mr-score", text: "–" }), body));
+    });
+    main.appendChild(box);
+  }
+
   function renderAlerts() {
     var box = $("mr-alerts");
     box.textContent = "";
     state.alerts.filter(function (a) {
+      if (alertHidden(a)) return false;
       var t = Date.parse(str(a.at));
       return !isNaN(t) && Date.now() - t < 48 * 3600 * 1000;
     }).slice(0, 3).forEach(function (a) {
@@ -740,7 +871,9 @@ body {
     var main = $("mr-main");
     main.textContent = "";
     if (state.tab === "calendar") renderCalendar(main);
+    else if (state.tab === "scoreboard") renderScoreboard(main);
     else if (state.tab === "starred") renderStarred(main);
+    else if (state.tab === "hidden") renderHidden(main);
     else renderSignals(main);
   }
 
@@ -757,8 +890,24 @@ body {
     }).then(function () { starBusy[slug] = false; });
   }
 
+  var hideBusy = {};
+  function toggleHide(slug, title) {
+    if (!db || hideBusy[slug]) return;
+    hideBusy[slug] = true;
+    var ref = db.doc("hidden/" + slug);
+    var job;
+    if (state.hidden[slug]) job = ref.delete();
+    else {
+      job = ref.set({ slug: slug, title: title || slug, hiddenAt: new Date().toISOString() });
+      if (state.watch[slug]) db.doc("watch/" + slug).delete().catch(function () {});
+    }
+    job.catch(function (e) {
+      if (e && e.code === "invalid_argument") { state.canWrite = false; render(); }
+    }).then(function () { hideBusy[slug] = false; });
+  }
+
   function setTab(tab, fromHash) {
-    if (["signals", "calendar", "starred"].indexOf(tab) < 0) tab = "signals";
+    if (["signals", "calendar", "scoreboard", "starred", "hidden"].indexOf(tab) < 0) tab = "signals";
     state.tab = tab;
     if (!fromHash) { try { history.replaceState(null, "", "#" + tab); } catch (e) { /* hash is a convenience */ } }
     render();
@@ -777,7 +926,7 @@ body {
     var savedSort = localStorage.getItem("mr-sort");
     if (savedSort === "score" || savedSort === "early" || savedSort === "new" || savedSort === "young") { state.sort = savedSort; $("mr-sort").value = savedSort; }
   } catch (err) { /* optional */ }
-  if (location.hash) state.tab = ["signals", "calendar", "starred"].indexOf(location.hash.replace("#", "")) >= 0 ? location.hash.replace("#", "") : "signals";
+  if (location.hash) state.tab = ["signals", "calendar", "scoreboard", "starred", "hidden"].indexOf(location.hash.replace("#", "")) >= 0 ? location.hash.replace("#", "") : "signals";
 
   /* ---------- data ---------- */
 
@@ -801,6 +950,16 @@ body {
       state.alerts = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
       render();
     }, function () { /* no alerts */ });
+    db.collection("scoreboard").onSnapshot(function (snap) {
+      state.board = snap.docs.length ? snap.docs[0].data() || null : null;
+      render();
+    }, function () { /* scoreboard stays empty */ });
+    db.collection("hidden").onSnapshot(function (snap) {
+      var next = {};
+      snap.docs.forEach(function (d) { next[d.id] = d.data() || {}; });
+      state.hidden = next;
+      render();
+    }, function () { /* nothing hidden */ });
     db.collection("watch").onSnapshot(function (snap) {
       var next = {};
       snap.docs.forEach(function (d) { next[d.id] = d.data() || {}; });
@@ -816,3 +975,5 @@ body {
   }
 })();
 </script>
+
+</body></html>

@@ -1,13 +1,42 @@
 # Meme Radar scan playbook
 
 You are running one scan for Meme Radar, a private dashboard for one person who
-trades memecoins. Three scans run every day (morning, afternoon, evening,
-Europe/Amsterdam time). Your job in this run: find small, early things on the
+trades memecoins. Four scans run every day (07:46, 13:46, 19:46, 22:46
+Europe/Amsterdam time), with quick checks and watch shifts between them. Your job in this run: find small, early things on the
 internet that could become a memecoin, and write the result into the
 dashboard's database. Nobody is watching this session, so do not ask
 questions. Make sensible choices and finish.
 
 Dashboard: https://claude.ai/artifact/P7rWUqwpqLkjWtncJQCoS2
+
+## What the audit found (30 Dec 2026, read this first)
+
+The owner: "Our performance has been horrific, I have done nothing but lose
+money on these. We are consistently late to good narratives, and it's a field
+of irrelevant calls here every morning." We checked every scan and alert since
+13 Nov against real prices. What it showed, and the rule that follows:
+
+- **The typical alerted coin was 43% lower a day later.** Only 27% were
+  higher. High scores did no better than low ones, and neither did small
+  coins, young coins, or any topic. So never suggest that a score or an alert
+  means a coin will rise, and alert less: a strong story, not a moving price.
+- **We found winners and then lost them.** 24 coins went 5x or more after we
+  first showed them. 14 peaked more than a day later, 11 fell by half first,
+  and we alerted on 4. Max was alerted at $47k, fell to about $9k, was marked
+  down, and went past $3M. Rule: `tools/follow.py` follows every coin for
+  7 days, so nobody has to remember it. Never write a story off because its
+  coin fell. Only the STORY getting weaker counts.
+- **"No coin found" was often wrong.** Jumtle and "poppy brother" were
+  searched by their exact names, but DexScreener does not show tiny coins.
+  Zhaki's coin launched a day after we listed the story and we never looked
+  again. Rule: `coincheck.py` now also asks Jupiter, and every story without
+  a coin gets a `names` list that `follow.py` keeps searching.
+- **Stories without a coin rarely got one:** 4 of 177 later showed one above
+  $100k in our scans. They go in the separate `trends` list, not on the board.
+- **The board had grown from 15 to 43 stories.** Now at most 10.
+- **A price jump alone is not a signal.** In a backtest, coins that recovered
+  from a dip were lower a day later more often than not. It is a reason to
+  look for fresh news, and only the news can make it an alert.
 
 ## The edge rule (read this twice)
 
@@ -775,7 +804,11 @@ X and TikTok searches on standout items before anything else.
 
 ## Steps
 
-1. **Load tools.** Use ToolSearch with `select:ArtifactData,WebSearch`.
+1. **Load tools.** Use ToolSearch with
+   `select:WebSearch,mcp__claude-artifacts__db_list,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_write_files`.
+   Where this playbook says "ArtifactData", use these: `db_list`/`db_query`
+   (with `as_file: true` for anything large), `db_write` and
+   `db_write_files` to write. If they do not exist, load `ArtifactData`.
 
 2. **Read what is already known** (ArtifactData, url above):
    - `query` collection `scans`, `order_by` `at` desc, `limit` 4, with an
@@ -1075,14 +1108,28 @@ X and TikTok searches on standout items before anything else.
    language's spelling, its transliterations and native script, not only the
    English name (Petryk, 4 Dec: "patrick rabbit" found nothing, "petryk"
    found the coin). Also try "<name> the <animal>". The verdict only counts tokens whose
-   name matches. It also prints a `coin.tokens = [...]` line with the main
+   name matches. Below that it prints what Jupiter knows, including tiny coins
+   that DexScreener's search hides, with holder counts. Only write "no coin
+   found" when BOTH found nothing. A coin with 100+ holders is worth a mention
+   in `coin.note` even when it is tiny or not on an approved launchpad (then
+   it never goes in `coin.tokens`).
+   The tool also prints a `coin.tokens = [...]` line with the main
    coin, or the two main coins when there is a PvP, and whether the main coin
    is more than 3 days old (late). Copy that line into the item. Look at age and volume too: a pool with a large market cap
    and almost no volume is fake, and the same token deployed on several
    chains in the same minute is one bot, not several people.
 
 8. **Write the scan** as one document in collection `scans` (schema below),
-   using a JSON file and ArtifactData `set` with `file_path`.
+   using a JSON file and `db_write_files` (keep the file in your working
+   directory; a file under /tmp may be refused).
+   **At most 10 entries in `items`** (owner, 30 Dec 2026), plus any starred
+   slugs. Pick the 10 by asking "would the owner be sorry to have missed this
+   today?": first alerted stories that are still alive, then new stories with
+   a young coin, then real changes on older ones. A coin that is only big, or
+   that has no story, does not get a place. Fewer than 10 is fine.
+   Stories, trends, sounds and formats WITHOUT a coin go in `trends` (at most
+   15, short), each with `names`. Dropping something from the board loses
+   nothing: `follow.py` keeps following it for 7 days.
 
 9. **Update the catalyst calendar** (collection `catalysts`, one document per
    event, id = slug). Prefer small, rumour-driven catalysts over events
@@ -1135,7 +1182,8 @@ X and TikTok searches on standout items before anything else.
    <dexscreener link>` (one line per alert, at most 3). Then the three-line
    summary: the best early find, the biggest change since the last scan, and
    anything that needs a look today. If there is no alert, start with
-   `No alert.` Do not commit, push, open a pull request, or republish the
+   `No alert.` Before finishing, do the **watch shift** (its own section
+   below) with day rules. Send alerts as you find them, not at the end. Do not commit, push, open a pull request, or republish the
    page.
 
 ## Quick check (hourly, owner 21 Dec 2026)
@@ -1148,7 +1196,7 @@ between the full scans (Amsterdam 08:46-23:46). Its only job is to catch a
 story or coin that started since the last scan and alert on it. It does NOT
 write a scan document and does not redo the full steps.
 
-1. **Load tools** (`select:ArtifactData,WebSearch`). Read the newest
+1. **Load tools** (as in step 1 of the scan). Read the newest
    document in `scans` (only its slugs, titles and coin sizes), the newest
    10 in `alerts`, `list` `watch`, and `list` `hidden` (stories the owner
    hid: never alert on them or the same story under another slug). Anything already listed or alerted is
@@ -1182,10 +1230,69 @@ write a scan document and does not redo the full steps.
    `2026-12-21T1546Z`; fields `at`, `leads`: list of {`title`, `why`,
    `coin`, `evidence`}) so the next full scan picks them up first. Full
    scans: read the newest 6 `quick` docs in step 2.
-5. **Finish** with plain text. With an alert, the first line is the same
+5. **Do the watch shift** (next section) with day rules, until minute 40.
+6. **Finish** with plain text. With an alert, the first line is the same
    `ALERT: ...` line as step 11. Without one, the ONLY text is
    `No alert.` plus at most one line naming a lead to watch. Keep it short:
    the owner reads it on a phone. Do not commit, push or republish.
+
+## Watch shift (after every scan and quick check, and all night; owner 30 Dec 2026)
+
+A free script looks at everything every few minutes between the scans, so a
+coin that launches or wakes up at 05:00 is not found at 08:00. Baby Hedwig's
+coin launched around 05:00 and Max went from about $15k to $400k between 01:00
+and 07:00 while nothing was running.
+
+1. **Save fresh dumps** with `as_file: true` (after writing your own scan, if
+   you did one): `db_query` `scans` (`orderBy` `-at`, `limit` 32), `db_query`
+   `quick` (`-at`, 100), and `db_list` of `alerts`, `hidden` and `tracker`.
+   Note the version of `tracker/state`. Pass all saved files to the script,
+   in any order; do not print them.
+2. **Run it in the foreground**, Bash timeout 600000 ms:
+
+   ```bash
+   python3 tools/follow.py watch --state "$SCRATCH/state.json" --minutes 9 --until 40 DUMPS...
+   ```
+
+   Night sessions add `--night`. It stops early when it has a hit. After
+   dealing with the hit, or when it ends without one, run the same command
+   again, until it prints `SHIFT OVER`. Do nothing else in between: no extra
+   searches, no commentary. An empty shift is normal.
+3. **Check a hit in two minutes.** At most the 3 best of a batch.
+   - **LAUNCH** (a coin for a story on the board): do its own links point to
+     our story? Run `coincheck.py` on its name for the SAFE verdict.
+   - **RECOVERED / NEW HIGH**: search for news or posts from the last 12
+     hours. A new chapter (official photos, a name, big outlets, a second
+     country) counts. No new chapter means no alert, however high the price.
+   - **FRESH**: the coin's own link is the story. Read the X post with
+     `python3 tools/xpost.py <link>`, or open the article. Then the story
+     test and the fake-news checks. A joke between traders, an app, an AI
+     agent or a project's own account is not a story.
+   - **FORMING**: several people are minting the same post right now. Read
+     it, and check whether anyone outside crypto cares.
+4. **Alert** under step 10's rules (SAFE main coin, real story, a second
+   independent source). For a story alerted before, use the slug plus a short
+   suffix (`pope-leo-dog-max-official-photos`) and say what is new in the
+   STORY. Aim for at most 5 alerts a day over all sessions; read the last 24
+   hours of `alerts` first and skip a weaker sixth. Write the document, send
+   the phone message at once, then go on with the shift.
+   **Night rules (00:46 to 07:40):** the owner is asleep. Wake them only when
+   ALL hold: the coin is SAFE with 300+ holders; the story passes 4 of 5
+   story points; a known outlet, an official account or many ordinary people
+   carry it; and it is happening now. At most one phone message per session.
+   Everything else goes to `quick` (one document at the end of the shift) for
+   the morning scan.
+5. **Close the shift** when it prints `SHIFT OVER`, or when you must stop:
+
+   ```bash
+   python3 tools/follow.py score --state "$SCRATCH/state.json" --out board.json DUMPS...
+   ```
+
+   Then write two documents with `db_write_files` (`set`, files in the working
+   directory): `tracker/state` from state.json, with `ifVersion`, and
+   `scoreboard/board` from board.json (list `scoreboard` for its version).
+   On a version conflict, read the version again and retry once. Never edit
+   the numbers: the scoreboard shows every alert, good or bad.
 
 ## Scan document
 
@@ -1198,10 +1305,15 @@ Collection `scans`, document id = UTC time like `2026-11-13T1846Z`.
   "slot": "evening",
   "headline": "One sentence naming the two or three best early finds.",
   "notes": "Two to four sentences: what changed since the last scan, the market mood, and leads that were too weak to list.",
-  "items": []
+  "items": [],
+  "trends": []
 }
 ```
 
+- `items`: at most 10 plus starred ones (step 8). `trends`: stories and
+  trends without a coin, at most 15, only the fields `slug`, `title`,
+  `category`, `score`, `summary` (one sentence), `started`, `names`,
+  `coin` (`{"status": "none", "note": "..."}`) and one `evidence` link.
 - `at`: current UTC time.
 - `day` and `slot` use Europe/Amsterdam time. Get them with
   `TZ=Europe/Amsterdam date "+%Y-%m-%d %H"`. Hour before 11 is `morning`,
@@ -1235,6 +1347,10 @@ Each entry in `items`:
 - `slug`: lowercase letters, digits and hyphens. **Reuse the exact slug from
   earlier scans when it is the same thing.** The dashboard uses it to show
   "new" versus "seen in 4 scans" and to connect stars.
+- `names`: 2 to 6 names a coin for this would get, in lowercase: the
+  character's name, the catchphrase, the original language's spelling, the
+  nickname. Required when there is no coin yet; `follow.py` searches them
+  every few minutes. Specific names only ("jumtle", not "hyena").
 - `tier`: `early` or `known`, by the edge rule above. For `known` items only
   `slug`, `tier`, `title`, `category`, `score`, `summary` (one sentence),
   `coin`, `started` and `update` are shown, so keep them short.
@@ -1269,7 +1385,7 @@ Each entry in `items`:
 - `evidence`: one to four real links you actually opened or received from a
   search. Never invent a URL.
 
-Returning items stay while they are alive. When an early find grows up (coin
+Returning items stay only while they earn one of the 10 places. When an early find grows up (coin
 passes about $150k, the main coin is more than 3 days old, or news covers
 it), move it to `known` and say so in
 `update`. When something has died, give it one last entry with stage
